@@ -27,7 +27,7 @@ const CONT = contours(M.grid, levels);
 
 /* ---------- HERO: the Military Trail ground draws itself, then the street view opens through it ---------- */
 (() => {
-  const svg = $('#hero-svg'); svg.setAttribute('viewBox', '-28 -52 190 104');
+  const svg = $('#hero-svg'); svg.setAttribute('viewBox', '-120 -95 300 170');
   const g = el('g', {}, svg), draws = [];
   CONT.forEach(([lv, d], i) => { const n = el('path', { d, class: 'c', 'stroke-width': lv % 5 === 0 ? .32 : .14, opacity: lv % 5 === 0 ? .8 : .45 }, g); draws.push([drawable(n), i / CONT.length * .5, i / CONT.length * .5 + .45]); });
   M.outlines.forEach(o => { const n = el('path', { d: pathXZ(o.p, 1), class: 'c', 'stroke-width': .3 }, g); draws.push([drawable(n), .45, .75]); });
@@ -63,7 +63,7 @@ const CONT = contours(M.grid, levels);
 /* ---------- 2 DAY ONE ---------- */
 (() => {
   const ps = $$('#papers .paper'), rot = [-5, 6, -2], from = [[-40, 120], [60, 120], [0, 130]];
-  const q = $('#quote'), text = '“The dimensions are off… garbage in, garbage out.”';
+  const q = $('#quote'), text = '“Garbage in, garbage out.”';
   scenes.dayone = p => {
     ps.forEach((im, i) => { const t = ease(seg(p, i * .22, i * .22 + .22)); im.style.opacity = cl(t * 3); im.style.transform = `translate(${lerp(from[i][0], 0, t)}vw,${lerp(from[i][1], 0, t)}vh) rotate(${lerp(rot[i] * 5, rot[i], t)}deg) scale(${lerp(1.25, 1, t)})`; });
     q.textContent = text.slice(0, Math.round(seg(p, .74, .92) * text.length));
@@ -88,13 +88,13 @@ const CONT = contours(M.grid, levels);
       const x1 = pr.x.at(-1) + .5, tl = el('line', { x1: X(0), y1: Y(0), x2: X(x1), y2: Y(S.tileSlope * x1), stroke: 'var(--fail)', 'stroke-width': 2.2, 'stroke-dasharray': '8 6', opacity: 0 }, svg); parts.push(['o', tl, .35, .45]);
       const tt = el('text', { x: X(4), y: Y(S.tileSlope * 4) - 14, fill: 'var(--fail)', style: 'fill:var(--fail)', opacity: 0 }, svg); tt.textContent = 'slope read off the 3D mesh'; parts.push(['o', tt, .4, .5]);
       const gap = el('path', { d: 'M' + pr.x.map(x => X(x) + ' ' + Y(S.tileSlope * x)).join('L') + 'L' + pr.x.slice().reverse().map((x, k) => X(x) + ' ' + Y(pr.y[pr.x.length - 1 - k])).join('L') + 'Z', fill: 'var(--fail)', opacity: 0 }, svg); parts.push(['f', gap, .5, .7, .2]);
-      const big = el('text', { x: X(33.6) + 10, y: Y(.7), class: 'bigt', opacity: 0 }, svg); parts.push(['o', big, .55, .65]); counters.push([big, 1.87, .55, .85, 2, '', ' m']);
+      const big = el('text', { x: X(33.6) + 10, y: Y(.7), class: 'bigt', opacity: 0 }, svg); parts.push(['o', big, .55, .65]); counters.push([big, 1.87, .5, .65, 2, '', ' m']);
     } else {
       const wall = el('rect', { x: X(95), y: 0, width: X(139) - X(95), height: H, fill: 'var(--accent)', opacity: 0 }, svg); parts.push(['f', wall, .4, .5, .1]);
-      const bt = el('text', { x: X(96), y: 14, class: 'lbl', opacity: 0 }, svg); bt.textContent = 'valley wall'; parts.push(['o', bt, .42, .5]);
+      const bt = el('text', { x: X(96), y: H - 8, class: 'lbl', opacity: 0 }, svg); bt.textContent = 'valley wall'; parts.push(['o', bt, .42, .5]);
       const y95 = pr.y[pr.x.indexOf(95)], y139 = pr.y[pr.x.indexOf(139)];
-      const b1 = el('text', { x: X(101), y: Y(-1.5), class: 'bigt', opacity: 0 }, svg); parts.push(['o', b1, .45, .55]); counters.push([b1, y95 - y139, .45, .65, 1, '−', ' m']);
-      const b2 = el('text', { x: X(4), y: Y(-8), class: 'bigt', opacity: 0 }, svg); parts.push(['o', b2, .65, .75]); counters.push([b2, -pr.y.at(-1), .65, .9, 1, '−', ' m front to rear']);
+      const b1 = el('text', { x: X(101), y: Y(-1.5), class: 'bigt', opacity: 0 }, svg); parts.push(['o', b1, .45, .55]); counters.push([b1, y95 - y139, .42, .55, 1, '−', ' m']);
+      const b2 = el('text', { x: X(4), y: Y(-8), class: 'bigt', opacity: 0 }, svg); parts.push(['o', b2, .5, .58]); counters.push([b2, -pr.y.at(-1), .5, .62, 1, '−', ' m front to rear']);
     }
     return { svg, set: t => { parts.forEach(([k, n, a, b, o]) => { const v = ease(seg(t, a, b)); if (k === 'd') n(v); else if (k === 'f') n.setAttribute('opacity', o * v); else n.setAttribute('opacity', v); }); counters.forEach(([n, to, a, b, f, s, u]) => n.textContent = s + (to * ease(seg(t, a, b))).toFixed(f) + u); } };
   };
