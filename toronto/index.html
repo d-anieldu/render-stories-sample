@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design board · Measured, not eyeballed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght,SOFT,WONK@9..144,100..900,0..100,0..1&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Shared system: same tokens, type and stage logic as the Johannesburg board, so the portfolio reads as one site. */
+:root{
+  --paper:#EFE9DC; --graphite:#2B2A28; --draft:#14263F; --line:#8CC0E8; --night:#0D1016; --gold:#E0A63F;
+  --copper:#B5643C; --ginkgo:#9DB36A; --ravine:#4E6B4A; --lidar-hi:#E8412C; --lidar-lo:#2E6FE0; --fail:#FF5A3C; --ok:#7CE0A0; --amber:#F2B33D;
+  --bg:var(--paper); --fg:var(--graphite); --rule:rgba(43,42,40,.22); --accent:var(--copper);
+  --disp:'Fraunces',Georgia,serif; --mono:'DM Mono',ui-monospace,Menlo,monospace; --body:'Instrument Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.55;transition:background-color 1.1s ease,color 1.1s ease;-webkit-font-smoothing:antialiased}
+body[data-stage="draft"]{--bg:var(--draft);--fg:#DCE9F6;--rule:rgba(140,192,232,.28);--accent:var(--line)}
+body[data-stage="dusk"]{--bg:var(--night);--fg:#EFE7D8;--rule:rgba(239,231,216,.18);--accent:var(--gold)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;transition:opacity 1s;background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse at 50% 30%,#000 10%,transparent 75%)}
+body[data-stage="paper"]::before{opacity:.18}
+main{position:relative;z-index:1}
+section{max-width:1180px;margin:0 auto;padding:110px 32px}
+.mono{font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
+.tag{display:flex;gap:14px;align-items:center;color:var(--accent);margin-bottom:22px}
+.tag::before{content:"";width:46px;height:1px;background:currentColor}
+h1,h2,h3{font-family:var(--disp);font-weight:340;margin:0;line-height:1.02;letter-spacing:-.02em}
+h1{font-size:clamp(56px,9.4vw,140px);font-variation-settings:"SOFT" 60,"WONK" 1,"opsz" 144}
+h2{font-size:clamp(38px,5.4vw,74px);font-variation-settings:"SOFT" 50,"WONK" 1,"opsz" 144;max-width:17ch}
+h3{font-size:25px;font-variation-settings:"SOFT" 40,"opsz" 40;font-weight:420;letter-spacing:-.01em}
+h1 em,h2 em{font-style:normal;color:var(--accent);font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;font-weight:300}
+p{max-width:62ch;margin:18px 0 0}
+.lede{font-size:21px;max-width:56ch;opacity:.86}
+.note{font-size:14.5px;opacity:.74;margin-top:10px;max-width:60ch}
+.src{font-family:var(--mono);font-size:11px;opacity:.6;margin-top:8px;letter-spacing:.02em;word-break:break-word}
+.grid{display:grid;gap:26px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:860px){.g2,.g3,.stages,.sites{grid-template-columns:1fr}.sites div+div{border-left:0;border-top:1px solid var(--rule)}.stages div{min-height:110px}.readout{grid-template-columns:1fr 1fr}section{padding:70px 20px}}
+.tile{border:1px solid var(--rule);border-radius:4px;padding:22px;position:relative;background:color-mix(in srgb,var(--bg) 88%,var(--fg) 4%);transition:background-color 1.1s,border-color 1.1s}
+.tile .num{position:absolute;top:-11px;left:18px;background:var(--bg);padding:0 8px;color:var(--accent);transition:background-color 1.1s}
+.stage{border-radius:3px;overflow:hidden;position:relative;background:#0003;aspect-ratio:16/9}
+.stage>img{width:100%;height:100%;object-fit:cover;display:block}
+button.re,.seg button{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;background:none;color:var(--fg);border:1px solid var(--rule);border-radius:99px;padding:7px 14px;cursor:pointer;margin-top:14px}
+button.re:hover{border-color:var(--accent);color:var(--accent)}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:99px;margin-top:14px;overflow:hidden}
+.seg button{border:0;border-radius:0;margin:0;padding:8px 16px}
+.seg button.on{background:var(--accent);color:var(--bg)}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.1,1),transform .9s cubic-bezier(.2,.7,.1,1)}
+.reveal.in{opacity:1;transform:none}
+.cap{position:absolute;left:12px;bottom:10px;color:#fff;background:#000a;padding:4px 9px;border-radius:2px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;z-index:3}
+.cap.r{left:auto;right:12px}.cap.t{bottom:auto;top:10px}
+.quote{font-family:var(--disp);font-size:clamp(24px,2.6vw,34px);font-variation-settings:"SOFT" 100,"WONK" 1;font-weight:330;line-height:1.18;max-width:30ch;margin:0}
+.quote+.mono{margin-top:12px;opacity:.6}
+
+/* hero */
+#hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding-top:60px;position:relative}
+#hero h1 span{display:inline-block;opacity:0;transform:translateY(.5em) rotate(3deg);animation:rise 1s cubic-bezier(.2,.8,.1,1) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.reg{position:absolute;width:22px;height:22px;border:1px solid var(--accent);border-radius:50%}
+.reg::before,.reg::after{content:"";position:absolute;background:var(--accent)}
+.reg::before{left:50%;top:-8px;bottom:-8px;width:1px}.reg::after{top:50%;left:-8px;right:-8px;height:1px}
+.stages{display:grid;grid-template-columns:repeat(3,1fr);margin-top:50px;border:1px solid var(--rule)}
+.stages div{padding:24px 22px;min-height:180px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}
+.stages b{font-family:var(--disp);font-weight:380;font-size:29px;font-variation-settings:"SOFT" 80,"WONK" 1}
+#heroline{position:absolute;right:32px;top:330px;width:min(34vw,440px);opacity:.9}
+#heroline path{fill:none;stroke:var(--fg);stroke-width:1.2;stroke-dasharray:var(--L);stroke-dashoffset:var(--L);animation:draw 3.2s 1s cubic-bezier(.6,0,.2,1) forwards}
+#heroline text{font-family:var(--mono);font-size:11px;fill:var(--accent);opacity:0;animation:fade 1s 3.6s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes fade{to{opacity:1}}
+@media(max-width:1100px){#heroline{display:none}}
+.sites{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--rule);border-top:0}
+.sites div{padding:18px 22px}.sites div+div{border-left:1px solid var(--rule)}
+.sites b{font-family:var(--disp);font-size:22px;font-weight:420}
+
+/* swatches */
+.sw{aspect-ratio:1/1.15;border-radius:3px;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;font-family:var(--mono);font-size:11px;letter-spacing:.05em;border:1px solid var(--rule);transition:transform .5s cubic-bezier(.2,.8,.1,1)}
+.sw:hover{transform:translateY(-10px) rotate(-2deg)}
+.sw b{font-family:var(--body);font-size:14px;letter-spacing:0;font-weight:600}
+
+/* A: plan + section */
+#ps svg{width:100%;height:auto;display:block;overflow:visible}
+#ps .s{fill:none;stroke-dasharray:var(--len);stroke-dashoffset:var(--len)}
+#ps.go .s{animation:draw var(--d,1.6s) cubic-bezier(.6,0,.2,1) forwards;animation-delay:var(--dl,0s)}
+#ps .f{opacity:0}#ps.go .f{animation:fadeo .9s ease forwards;animation-delay:var(--dl,2s)}
+@keyframes fadeo{to{opacity:var(--o,1)}}
+#ps text{font-family:var(--mono);font-size:9px;fill:var(--fg);letter-spacing:.3px}
+#ps .lbl{fill:var(--accent)}
+#ps .big{font-family:var(--disp);font-size:30px;font-weight:330;fill:var(--accent);letter-spacing:-.5px}
+#ps .cur line{stroke:var(--accent);stroke-width:.8;stroke-dasharray:3 3}
+#ps .legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px}
+#ps .legend span{display:flex;align-items:center;gap:7px;opacity:0;transition:opacity .6s}
+#ps .legend span.on{opacity:.85}
+#ps .legend i{width:18px;height:0;border-top:1.5px solid currentColor;display:inline-block}
+#psread{font-family:var(--mono);font-size:12px;min-height:1.5em;margin-top:6px;color:var(--accent)}
+
+/* C: pins */
+#pins{position:relative;height:360px}
+#pins img{position:absolute;box-shadow:0 10px 30px #0004;transition:transform .6s cubic-bezier(.2,.8,.1,1);background:#fff}
+
+/* D: solve */
+#solve svg{position:absolute;inset:0;width:100%;height:100%}
+#solve .pick{stroke:#fff;stroke-width:3;fill:none}
+#solve .res{stroke:var(--fail);stroke-width:4;stroke-linecap:round}
+#solve .rp{fill:var(--fail)}
+#solve.done .res{stroke:var(--ok)}#solve.done .rp{fill:var(--ok)}
+#solve text{font-family:var(--mono);font-size:26px;fill:#fff;paint-order:stroke;stroke:#000a;stroke-width:5px}
+.readout{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--rule);margin-top:14px}
+.readout div{padding:10px 12px}.readout div+div{border-left:1px solid var(--rule)}
+.readout b{display:block;font-family:var(--mono);font-size:26px;font-weight:400;letter-spacing:-.02em;color:var(--accent);line-height:1.1}
+.readout span{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+#inset{position:absolute;right:12px;top:12px;width:210px;background:#0d1016cc;border:1px solid #ffffff33;border-radius:3px;z-index:4}
+#inset svg{position:static;width:100%;height:auto}
+#solve #inset text{font-size:3.6px;stroke:none;fill:#DCE9F6;letter-spacing:.1px}
+
+/* sliders */
+.sl{cursor:ew-resize;touch-action:none}
+.sl .top{position:absolute;inset:0;clip-path:inset(0 0 0 var(--x,50%))}
+.sl .top img{width:100%;height:100%;object-fit:cover;display:block}
+.sl .bar{position:absolute;top:0;bottom:0;left:var(--x,50%);width:1px;background:#fff;pointer-events:none;z-index:2}
+.sl .bar::after{content:"↔";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;color:#111;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:16px}
+
+/* F: datum */
+#datum{aspect-ratio:1/1;max-width:560px}
+#datum svg{position:absolute;inset:0;width:100%;height:100%}
+#datum .ol{fill:none;stroke:#FFE14D;stroke-width:3;stroke-linejoin:round}
+#datum .lot{fill:none;stroke:#FF4FD8;stroke-width:3.5}
+#datum g{transition:transform 1.6s cubic-bezier(.6,0,.2,1)}
+#datum .arrow{stroke:#fff;stroke-width:2.5;marker-end:url(#ah);opacity:0;transition:opacity .4s}
+#datum.off .arrow{opacity:1}
+.dnum{font-family:var(--mono);font-size:40px;line-height:1;letter-spacing:-.02em;color:var(--accent)}
+
+/* G: shots + foliage */
+.bars .row{display:grid;grid-template-columns:86px 1fr 52px;gap:10px;align-items:center;margin:8px 0;font-family:var(--mono);font-size:12px}
+.bars i{display:block;height:16px;border:1px solid var(--rule);border-radius:2px;position:relative;overflow:hidden}
+.bars i b{position:absolute;left:0;top:0;height:10px;width:0;background:var(--accent);transition:width 1.4s cubic-bezier(.2,.8,.1,1)}
+.bars i u{position:absolute;left:0;bottom:0;height:4px;width:0;background:repeating-linear-gradient(135deg,var(--fail) 0 2px,transparent 2px 5px);transition:width 1.4s .5s cubic-bezier(.2,.8,.1,1);text-decoration:none}
+.bars .row.win span:first-child{color:var(--accent)}
+#veg img.m{position:absolute;inset:0;width:100%;height:100%;clip-path:inset(100% 0 0 0);transition:clip-path 2.6s cubic-bezier(.5,0,.2,1)}
+#veg.go img.m{clip-path:inset(0 0 0 0)}
+.stamp{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5}
+.stamp span{font-family:var(--mono);font-weight:500;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--fail);border:2.5px solid currentColor;padding:8px 14px;border-radius:4px;transform:rotate(-8deg) scale(3);opacity:0;background:#000b;text-align:center;line-height:1.4}
+.hit .stamp span{animation:stamp .45s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes stamp{0%{opacity:0;transform:rotate(-8deg) scale(3)}60%{opacity:1;transform:rotate(-8deg) scale(.92)}100%{opacity:1;transform:rotate(-8deg) scale(1)}}
+#vegpct{position:absolute;left:14px;top:12px;z-index:4;font-family:var(--mono);font-size:44px;color:#fff;text-shadow:0 2px 10px #000;line-height:1}
+#vegpct small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+
+/* H: gates */
+#gates{font-family:var(--mono);font-size:13px}
+#gates .g{display:grid;grid-template-columns:28px 1.5fr 1fr 1fr 70px;gap:10px;padding:9px 0;border-bottom:1px solid var(--rule);opacity:.15;transition:opacity .4s}
+#gates .g.on{opacity:1}
+#gates .g .v{color:var(--accent)}
+#gates .g .p{font-weight:500;color:var(--ok)}
+#gates .g.bad .p{color:var(--fail)}
+#gates .h{opacity:.6;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--rule);padding-bottom:8px}
+
+/* I: into the tiles */
+#into img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+#into img:first-child{opacity:1}
+#intosteps{display:grid;grid-template-columns:repeat(4,1fr);margin-top:12px;border-top:1px solid var(--rule)}
+#intosteps div{padding:10px 10px 0 0;font-size:13.5px;opacity:.4;transition:opacity .4s;cursor:pointer}
+#intosteps div.on{opacity:1}
+#intosteps b{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:400}
+#intor{width:100%;accent-color:var(--gold);margin-top:10px}
+
+/* J: layer fan */
+#fan{perspective:1600px;height:600px;position:relative;margin-top:10px;overflow:hidden}
+#fan .ly{position:absolute;left:22%;top:14%;width:56%;aspect-ratio:1400/933;transform-style:preserve-3d;transition:transform 1.4s cubic-bezier(.2,.8,.1,1),opacity .8s;box-shadow:0 24px 50px #0009;border-radius:2px;overflow:hidden}
+#fan .ly img{width:100%;height:100%;display:block;object-fit:cover}
+#fan .ly .cap{bottom:auto;top:8px}
+@media(max-width:860px){#fan{height:300px}}
+
+/* K: blink */
+#blink img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+#blink img.on{opacity:1}
+#blinkl{position:absolute;right:12px;top:10px;z-index:3}
+#blinkdots{display:flex;gap:6px;margin-top:12px}
+#blinkdots button{margin:0}
+#blinkdots button.on{border-color:var(--accent);color:var(--accent)}
+
+/* L: verdicts */
+.ver{position:relative;aspect-ratio:16/10;border-radius:3px;overflow:hidden;background:#000}
+.ver img{width:100%;height:100%;object-fit:cover;transition:filter .5s}
+.ver.hit.rej img{filter:grayscale(.85) brightness(.65)}
+.ver.prov .stamp span{color:var(--amber)}.ver.ok .stamp span{color:var(--ok)}
+.ver .lab{position:absolute;left:0;right:0;bottom:0;padding:8px 10px;background:linear-gradient(transparent,#000c);font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:#fff;z-index:4}
+
+/* N: gallery */
+#gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:860px){#gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#gal figure{margin:0;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:2px;transition:transform .6s cubic-bezier(.2,.8,.1,1),opacity .5s}
+#gal figure img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 1.2s cubic-bezier(.2,.8,.1,1)}
+#gal figure:hover img{transform:scale(1)}
+#gal figure.out{display:none}
+#gal figcaption{position:absolute;left:6px;bottom:5px;font-family:var(--mono);font-size:10px;color:#fff;background:#000a;padding:2px 6px;border-radius:2px;letter-spacing:.04em}
+
+/* table */
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:26px}
+td,th{text-align:left;padding:11px 12px 11px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:400;color:var(--accent)}
+td:first-child{font-family:var(--disp);font-size:19px;white-space:nowrap}
+.band{height:3px;margin:0;background:linear-gradient(90deg,var(--lidar-lo),#41C7C7,#7CD34B,#F2D33D,var(--lidar-hi));transform:scaleX(0);transform-origin:left;transition:transform 1.6s cubic-bezier(.6,0,.2,1)}
+.band.in{transform:none}
+@media(max-width:860px){.stages,.sites{grid-template-columns:1fr}.sites div+div{border-left:0;border-top:1px solid var(--rule)}.stages div{min-height:110px}.readout{grid-template-columns:1fr 1fr}}
+/* O: cost */
+.cost .row{display:grid;grid-template-columns:210px 1fr 120px;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:12.5px}
+.cost .row i{display:flex;gap:3px;flex-wrap:wrap}
+.cost .row i b{width:14px;height:14px;border:1px solid var(--accent);border-radius:2px;opacity:0;transform:scale(.4);transition:opacity .3s,transform .3s}
+.cost .row i b.k{background:var(--accent)}
+.cost .row i b.on{opacity:1;transform:none}
+.cost .row .c{font-size:22px;color:var(--accent);text-align:right}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+<style>.src{display:none}</style>
+</head>
+<body data-stage="paper">
+<a class="home" href="../" style="position:fixed;left:22px;top:14px;z-index:40;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:inherit;opacity:.75">← All work</a>
+<main>
+
+<section id="hero" data-stage="paper">
+  <span class="reg" style="top:40px;left:32px"></span><span class="reg" style="top:40px;right:32px"></span>
+  <svg id="heroline" viewBox="0 0 560 300" aria-hidden="true"></svg>
+  <div class="mono tag">Design board v1 · 11 Dec 2026 · internal · Toronto site renders</div>
+  <h1 id="h1">Measured, <em>not eyeballed</em></h1>
+  <p class="lede">Photoreal street and aerial views of a proposed building on a real Toronto lot, where the ground, the camera, the map and the neighbours were all measured before an image model touched a pixel. Same idea as the Johannesburg story: <b>the page grows up with the project</b>, from survey paper to drafting film to the finished picture.</p>
+  <div class="stages mono">
+    <div style="background:var(--paper);color:var(--graphite)"><b>Paper</b>Chapters 1–3 · the ask, the ground, the plans<br>graphite plan and section, LiDAR profile</div>
+    <div style="background:var(--draft);color:#DCE9F6"><b>Drafting film</b>Chapters 4–7 · camera, map, shot, gates<br>control points, datum shift, residuals</div>
+    <div style="background:var(--night);color:#EFE7D8"><b style="color:var(--gold)">Dusk</b>Chapters 8–11 · into the tiles, the finish, the verdicts<br>full-bleed renders, gold accent</div>
+  </div>
+  <div class="sites mono">
+    <div><b>Oriole Parkway</b><br>The worked example · 11.8 × 33.4 m lot, level · 2 street views + 3 aerials · 2–3 Dec 2026</div>
+    <div><b>Military Trail</b><br>The second proof · 26.1 m wide, ~146 m deep, falls ~20 m to Highland Creek · 12 aerials · 3–4 Dec 2026</div>
+  </div>
+  <p class="note">The line drawing at the top right is the real ground under Military Trail, from Ontario LiDAR. Every picture and number on this board comes from the two project folders; sources are printed under each study.</p>
+</section>
+
+<section data-stage="paper">
+  <div class="mono tag">00 · System</div>
+  <h2 class="reveal">Same site, <em>new accents</em></h2>
+  <p class="reveal">Paper, graphite, drafting blue, night and gold are shared with the Johannesburg story, as are Fraunces, DM Mono and Instrument Sans. The accents come from these projects: the copper of the Oriole Parkway design, the ginkgo in front of it, the ravine green at Military Trail, and the false-colour ramp that the LiDAR overlays use (blue low, red high), which becomes the divider between stages.</p>
+  <div class="grid reveal" style="grid-template-columns:repeat(auto-fit,minmax(112px,1fr));margin-top:36px">
+    <div class="sw" style="background:#EFE9DC;color:#2B2A28"><b>Paper</b>#EFE9DC</div>
+    <div class="sw" style="background:#2B2A28;color:#EFE9DC"><b>Graphite</b>#2B2A28</div>
+    <div class="sw" style="background:#B5643C;color:#fff"><b>Copper</b>#B5643C</div>
+    <div class="sw" style="background:#14263F;color:#8CC0E8"><b>Drafting film</b>#14263F</div>
+    <div class="sw" style="background:#8CC0E8;color:#14263F"><b>Survey line</b>#8CC0E8</div>
+    <div class="sw" style="background:#9DB36A;color:#1d2410"><b>Ginkgo</b>#9DB36A</div>
+    <div class="sw" style="background:#4E6B4A;color:#fff"><b>Ravine</b>#4E6B4A</div>
+    <div class="sw" style="background:linear-gradient(#E8412C,#F2D33D,#7CD34B,#41C7C7,#2E6FE0);color:#fff"><b>LiDAR ramp</b>high → low</div>
+    <div class="sw" style="background:#E0A63F;color:#0D1016"><b>Dusk gold</b>#E0A63F</div>
+    <div class="sw" style="background:#0D1016;color:#E0A63F"><b>Night</b>#0D1016</div>
+  </div>
+  <div class="grid g3 reveal" style="margin-top:40px">
+    <div><p class="quote">“The dimensions are off… it's garbage in garbage out for higgsfields.”</p><div class="mono">Daniel, 2 Dec 2026, on the first renders</div></div>
+    <div><p class="quote">“Previously architects would spend weeks modelling the surroundings in Revit.”</p><div class="mono">Daniel, 3 Dec, asking how to be more accurate (lightly edited)</div></div>
+    <div><p class="quote">“The tree and the light pole are supposed to be closer to the camera.”</p><div class="mono">Daniel, 3 Dec, on depth (lightly edited)</div></div>
+  </div>
+</section>
+
+<section data-stage="paper">
+  <div class="mono tag">01 · Motion studies, paper stage</div>
+  <h2 class="reveal">The ground, <em>drawn from the laser</em></h2>
+  <p class="reveal">The first renders read the slope off Google's 3D mesh, which rides on tree tops. The ground under both lots is now Ontario LiDAR ground returns, flown leaf-off on 10 April 2023. One study shows a lot that was level all along; the other a lot that falls into a valley.</p>
+  <div class="tile reveal" style="margin-top:44px" id="pstile">
+    <span class="num mono">A · Plan over section, drawn from the data</span>
+    <div id="ps"><svg id="pssvg"></svg>
+      <div id="psread">&nbsp;</div>
+      <div class="legend mono" id="pslegend"></div>
+    </div>
+    <div class="seg" id="psseg"><button class="on" data-k="military">Military Trail</button><button data-k="oriole">Oriole Parkway</button></div>
+    <button class="re" id="psre">Replay</button>
+    <h3 style="margin-top:16px" id="psh">A lot that is not one slope</h3>
+    <p class="note" id="psnote"></p>
+    <div class="src">Data: scene-data.js and data/lidar_buildings.json in each site folder (lot polygon from the City parcel fabric, LiDAR roof outlines, OpenStreetMap roads, LiDAR terrain grid and lot profile). Built by _build/make_data.mjs.</div>
+  </div>
+  <div class="grid g2" style="margin-top:26px">
+    <div class="tile reveal">
+      <span class="num mono">B · Pinned sheets</span>
+      <div id="pins">
+        <img src="assets/o_plans.jpg" alt="Oriole Parkway floor plans, every level" style="width:78%;left:0;top:6%;transform:rotate(-3deg)">
+        <img src="assets/m_constraints.jpg" alt="Military Trail site constraints" style="width:38%;right:2%;top:0;transform:rotate(4deg)">
+        <img src="assets/o_bakeoff.jpg" alt="Image model bake-off" style="width:44%;left:20%;bottom:0;transform:rotate(1.5deg)">
+      </div>
+      <h3 style="margin-top:10px">Plans first, then pictures</h3>
+      <p class="note">Floor plans that place every window (Oriole Parkway), the ravine, tree and setback constraints (Military Trail), and the image-model bake-off. They tilt and lift on hover. Use: chapter 3.</p>
+      <div class="src">oriole-pkwy/improve/10/plans-all.png · military-trail/briefs/site-constraints.png · oriole-pkwy/docs/model-bakeoff.jpg</div>
+    </div>
+    <div class="tile reveal">
+      <span class="num mono">C · Counter strip</span>
+      <div class="grid g2" style="gap:18px;margin-top:6px" id="counts">
+        <div><div class="dnum" data-to="3191984" data-f="0">0</div><div class="mono" style="opacity:.7;margin-top:4px">LiDAR returns in the Oriole Parkway clip</div></div>
+        <div><div class="dnum" data-to="35.5" data-f="1">0</div><div class="mono" style="opacity:.7;margin-top:4px">points per m², GTA 2023</div></div>
+        <div><div class="dnum" data-to="1.87" data-f="2" data-u=" m">0</div><div class="mono" style="opacity:.7;margin-top:4px">how wrong the tile-mesh slope was at the rear lot line</div></div>
+        <div><div class="dnum" data-to="0.10" data-f="2" data-u=" m">0</div><div class="mono" style="opacity:.7;margin-top:4px">best registration shift, LiDAR against the City massing</div></div>
+      </div>
+      <h3 style="margin-top:16px">Numbers that count themselves in</h3>
+      <p class="note">Used sparingly, as a strip between chapters. Each figure is printed in a script log, not typed.</p>
+      <div class="src">oriole-pkwy/improve/1/lidar_fetch.txt (3,191,984 points, 35.5/m²) · improve/1/lidar_fit.txt (profile diff −1.87 m at x 33; best registration shift x −0.10 m, IoU 0.669)</div>
+    </div>
+  </div>
+</section>
+
+<div class="band" id="band1"></div>
+
+<section data-stage="draft">
+  <div class="mono tag">02 · Motion studies, drafting stage</div>
+  <h2 class="reveal">The camera is <em>solved, never set</em></h2>
+  <p class="reveal">The first street camera came from the panorama's reported position plus an assumed height, and a by-eye check passed it. Solved from 14 points that the LiDAR measures (chimney tops, a ridge, the pole base, lane dashes), it was 2.06 m away. Every street render before that drew the building about a metre low.</p>
+  <div class="tile reveal" style="margin-top:44px">
+    <span class="num mono">D · Control points pull the camera into place</span>
+    <div class="stage" id="solve"><img src="assets/o_photo_street.jpg" alt="Street View frame, Oriole Parkway, June 2025"><svg viewBox="0 0 2400 1350" preserveAspectRatio="none"></svg>
+      <div id="inset"><svg viewBox="-30 -36 70 56"></svg></div>
+      <span class="cap">Street View, June 2025 · imagery © Google</span>
+    </div>
+    <div class="readout">
+      <div><span>RMS error</span><b id="rms">123.7 px</b></div>
+      <div><span>worst point</span><b id="worst">253.9 px</b></div>
+      <div><span>camera moved</span><b id="moved">0.00 m</b></div>
+      <div><span>gate</span><b id="gate">—</b></div>
+    </div>
+    <button class="re" id="solvere">Replay</button>
+    <h3 style="margin-top:14px">Red lines are where the guessed camera puts each point; they shrink as the solve runs</h3>
+    <p class="note">White rings are the picks on the photo. Each line runs from a pick to where the camera projects that point's LiDAR coordinate. The inset shows the camera's position over the lot moving from the guess to the solution, with its 75° field of view. Use: chapter 4.</p>
+    <div class="src">oriole-pkwy/improve/final-run/v1/street/solve.json (14 points, initial RMS 123.7 px, solved 17.0 px = 0.19 m, moved 2.06 m) · improve/4/solve-report.txt (all seven checks PASS)</div>
+  </div>
+
+  <div class="grid g2" style="margin-top:26px">
+    <div class="tile reveal">
+      <span class="num mono">E · The check nobody picks</span>
+      <div class="stage sl" id="sl1"><img src="assets/o_lidar_old.jpg" alt="LiDAR drawn through the guessed camera"><div class="top"><img src="assets/o_lidar_solved.jpg" alt="LiDAR drawn through the solved camera"></div><div class="bar"></div><span class="cap">Guessed camera</span><span class="cap r">Solved camera</span></div>
+      <h3 style="margin-top:14px">Every LiDAR return, drawn through each camera</h3>
+      <p class="note">No points chosen by hand: the whole point cloud is projected through the old and the solved camera. Through the solved one, roofs, chimneys and the pole sit on themselves. A blind second set of picks by another agent landed within 3 cm on the head-on view. Use: chapter 4.</p>
+      <div class="src">oriole-pkwy/improve/4/lidar-on-photo-old.jpg, lidar-on-photo-solved.jpg · blind: improve/final-run/v1/street2/solve-blind.json against solve.json</div>
+    </div>
+    <div class="tile reveal">
+      <span class="num mono">F · Two maps, 1.25 m apart</span>
+      <div class="stage" id="datum"><img src="assets/o_datum.jpg" alt="Google 3D tiles from straight above, Oriole Parkway"><svg viewBox="0 0 1200 1200"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs></svg><span class="cap">Imagery and 3D data © Google</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:14px">
+        <div><div class="mono" style="opacity:.7">offset on screen</div><div class="dnum" id="dnum">1.25 m</div></div>
+        <div class="seg" id="dseg" style="margin:0"><button data-s="1">Before datum.py</button><button class="on" data-s="0">After</button></div>
+      </div>
+      <h3 style="margin-top:14px">The roof outlines slide onto the roofs</h3>
+      <p class="note">Google's tiles are WGS84; the City and LiDAR data are NAD83(CSRS). In Toronto they differ by about 1.2 m. The pipeline computes the shift (+0.39, +1.19 m) and the surfaces confirm it (+0.38, +1.12 m). Yellow: LiDAR roof outlines. Pink: the lot. The "before" position is drawn from the computed shift; the proof render itself is the "after". Use: chapter 5.</p>
+      <div class="src">oriole-pkwy/improve/final-run/renders/tiles/datum-proof.png (straight down, 30.85 px/m) · scene-data.js tiles.shift [0.39, 1.186] · tools/site-render/RUNBOOK.md A5 (measured +0.38, +1.12 m)</div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:26px">
+    <div class="tile reveal">
+      <span class="num mono">G1 · Choosing the shot before fetching it</span>
+      <div class="bars" id="bars"></div>
+      <h3 style="margin-top:14px">Every panorama scored for what would hide the building</h3>
+      <p class="note">Thick bar: the score out of 100. Thin hatched bar: the share of the building hidden by trees in leaf. The August 2023 head-on view won (2% hidden by measured returns, 15% in leaf) and became the accepted street view. Use: chapter 6.</p>
+      <div class="src">oriole-pkwy/improve/final-run/site.json cameras.street.shotScore.alternatives (6 of 15 panoramas, score_shots.py)</div>
+    </div>
+    <div class="tile reveal" id="vegtile">
+      <span class="num mono">G2 · The honest no</span>
+      <div class="stage" id="veg"><img src="assets/m_kk_photo.jpg" alt="Street View frame, Military Trail, August 2025"><img class="m" src="assets/m_kk_veg.png" alt="Foliage inside the building's outline"><div id="vegpct">0%<small>of the outline is leaves</small></div><div class="stamp"><span>No street view<br>83–97% hidden</span></div><span class="cap">Street View, Aug 2025 · imagery © Google</span></div>
+      <h3 style="margin-top:14px">At Military Trail the trees won</h3>
+      <p class="note">Green is where the photo shows leaves or trunk inside the fourplexes' outline. Every usable panorama was in leaf; 83 to 97% of each scheme was hidden, and removing the big front tree changed that by under one point. So the street view became a low aerial instead of a doctored photo. Use: chapter 6.</p>
+      <div class="src">military-trail/sv/KkBd-195.jpg · camera-v2/kk-s1-vegshare.jpg (vegshare.py) · GENERATION_MANIFEST-v2.md (97% s1 through KkBd) · final_set/README.md</div>
+    </div>
+  </div>
+
+  <div class="tile reveal" style="margin-top:26px">
+    <span class="num mono">H · The gate board</span>
+    <div id="gates">
+      <div class="g h"><span></span><span>Gate · Oriole Parkway, head-on street view</span><span>measured</span><span>limit</span><span>result</span></div>
+    </div>
+    <button class="re" id="gatere">Replay</button>
+    <h3 style="margin-top:14px">Every number passes. Then a person-shaped check still says no.</h3>
+    <p class="note">Rows tick in like a departures board. The last row is the point of the chapter: the drift score passed every image, including the ones that two independent look reviews sent back (chimneys of the old house kept, copper turned to shingles, an invented wall). Use: chapter 7.</p>
+    <div class="src">v1/street2/solve.json and solve-blind.json · final_set/README.md (height 11.92 m against 12.0 m) · v1/drift-street2-final2.json · template/drift.py street limits · tools/site-render/RUNBOOK.md A5 (datum) · tools/site-render/IMPROVEMENTS.md "First end-to-end run"</div>
+  </div>
+</section>
+
+<div class="band" id="band2"></div>
+
+<section data-stage="dusk">
+  <div class="mono tag">03 · Motion studies, dusk stage</div>
+  <h2 class="reveal">Into Google, <em>then the finish</em></h2>
+  <p class="reveal">From here the images carry the page. The building is a Blender render through the proven camera; the image model only blends it into the scene, and each output is checked against the input.</p>
+
+  <div class="tile reveal" style="margin-top:44px">
+    <span class="num mono">I · Putting the building into the 3D tiles</span>
+    <div class="stage" id="into"><img src="assets/m_s_tiles.jpg" alt="Google 3D tiles over the lot"><img src="assets/m_s_cut.jpg" alt="Lot cut out, LiDAR ground slab"><img src="assets/m_s_bldg.jpg" alt="Blender building in the tiles"><img src="assets/m_s_final.jpg" alt="Finished aerial"><span class="cap">Military Trail · scheme 2A, 33 units · imagery and 3D data © Google</span></div>
+    <input type="range" id="intor" min="0" max="3" step="0.01" value="0" aria-label="Scrub the four steps">
+    <div id="intosteps">
+      <div class="on" data-i="0"><b>1 · The scan</b>Google's photorealistic tiles, shifted onto the City frame</div>
+      <div data-i="1"><b>2 · Cut and ground</b>The lot is clipped out; the ground is the LiDAR slab</div>
+      <div data-i="2"><b>3 · The building</b>Blender render from the plans, same camera as the tiles</div>
+      <div data-i="3"><b>4 · Finished</b>Blended into the scene by an image model (Seedream 5.5); checked against the input</div>
+    </div>
+    <h3 style="margin-top:14px">Four steps on one camera, scrubbed or played</h3>
+    <p class="note">It plays once when it enters, then the reader can scrub. The camera is shared by the tile render and the model render, checked to under 0.02 px. Use: chapter 8, the answer to "putting the 3D assets into Google".</p>
+    <div class="src">military-trail/schemes/s2a-midrise-33/v2/m-aerial-street_west-clip0.png, -site.png, -blender.jpg · final_set/06-s2a-33u-west.png · final_set/README.md</div>
+  </div>
+
+  <div class="tile reveal" style="margin-top:26px">
+    <span class="num mono">J · The street view, in layers</span>
+    <div id="fan">
+      <div class="ly"><img src="assets/o_l_photo.jpg" alt="Photo"><span class="cap">1 · Photo, August 2023</span></div>
+      <div class="ly"><img src="assets/o_l_input.jpg" alt="Blender building through the solved camera"><span class="cap">2 · Building through the solved camera</span></div>
+      <div class="ly"><img src="assets/o_l_labels.jpg" alt="Foreground matte labels"><span class="cap">3 · What stays in front</span></div>
+      <div class="ly"><img src="assets/o_l_final.jpg" alt="Finished street view"><span class="cap">4 · Finished, pasted back into the photo</span></div>
+    </div>
+    <div class="seg" id="fanseg"><button data-m="fan" class="on">Fan out</button><button data-m="stack">Stack</button></div>
+    <h3 style="margin-top:14px">The composite fans apart like a stack of acetates</h3>
+    <p class="note">Hover a layer to lift it. In the matte, colours mark what stays in front of the new building and how it is known: measured from LiDAR, implied, or inferred from the photo (the ginkgo here is 94% inferred, so its crown is the photo's own pixels). Use: chapter 9. Imagery © Google.</p>
+    <div class="src">oriole-pkwy/improve/final-run/v1/look/g3/street2-photo-small.jpg, street2-input-small.jpg, street2-labels-mask-over-input.jpg, street2-final-small.jpg · GENERATION_MANIFEST.md (street2 foreground 94% inferred)</div>
+  </div>
+
+  <div class="grid g2" style="margin-top:26px">
+    <div class="tile reveal">
+      <span class="num mono">K · Blink comparator</span>
+      <div class="stage" id="blink"><img class="on" src="assets/o_a_tiles.jpg" alt="Three.js model on the tiles"><img src="assets/o_a_input.jpg" alt="Blender input"><img src="assets/o_a_final.jpg" alt="Finished aerial"><span class="cap" id="blinkc">Model on the tiles</span><span class="cap r">Imagery and 3D data © Google</span></div>
+      <div id="blinkdots"><button class="re on" data-i="0">Tiles</button><button class="re" data-i="1">Input</button><button class="re" data-i="2">Final</button><button class="re" id="blinkgo">Blink</button></div>
+      <h3 style="margin-top:14px">Flick between frames, like an astronomer</h3>
+      <p class="note">Anything that jumps is something the finishing step changed. The building should not jump; the melted scan should. Oriole Parkway, north-west aerial. Use: chapter 9.</p>
+      <div class="src">oriole-pkwy/improve/final-run/v1/look/g3/aerial-nw-tiles-small.jpg, aerial-nw-input-small.jpg, aerial-nw-final-small.jpg</div>
+    </div>
+    <div class="tile reveal">
+      <span class="num mono">M · Before and after</span>
+      <div class="stage sl" id="sl2"><img src="assets/o_l_photo.jpg" alt="Today"><div class="top"><img src="assets/o_l_final.jpg" alt="Proposed"></div><div class="bar"></div><span class="cap">Today</span><span class="cap r">Proposed</span></div>
+      <p class="mono" style="margin:10px 0 0;opacity:.75;font-size:11px">Proposed: Blender render through the solved camera, blended into the scene by an image model; checked against the input.</p>
+      <div class="seg" id="slseg"><button class="on" data-a="o_l_photo|o_l_final|Today|Proposed">Oriole Parkway street</button><button data-a="m_r_bldg|m_r_final|Model in tiles|Finished">Military Trail ravine side</button></div>
+      <h3 style="margin-top:14px">One slider, two sites</h3>
+      <p class="note">Sweeps once by itself when it enters. Used for the hero pairs of each chapter. Imagery © Google.</p>
+      <div class="src">g3/street2-photo-small.jpg, street2-final-small.jpg · schemes/s2a-midrise-33/v2/m-aerial-ravine_se-blender.jpg, final_set/08-s2a-33u-ravine.png</div>
+    </div>
+  </div>
+
+  <div class="tile reveal" style="margin-top:26px">
+    <span class="num mono">L · Wall of verdicts</span>
+    <div class="grid g3" style="gap:10px" id="wall">
+      <div class="ver rej"><img src="assets/o_r_ge.jpg" alt="Google Earth web screenshot"><div class="stamp"><span>Rejected<br>camera matched by eye</span></div><div class="lab">Round 1 · Google Earth in a browser, camera guessed · building 1.3–1.5× too large</div></div>
+      <div class="ver rej"><img src="assets/o_r_driftfail.jpg" alt="Aerial drift check fail"><div class="stamp"><span>Rejected<br>outline drift</span></div><div class="lab">Style C, 2 Dec · Nano Banana Pro reshaped the building and moved the garden suite onto another lot</div></div>
+      <div class="ver rej"><img src="assets/o_r_v7street.jpg" alt="v7 street view"><div class="stamp"><span>Superseded<br>camera 2.06 m off</span></div><div class="lab">v7, 2 Dec · looked right, passed a by-eye proof</div></div>
+      <div class="ver rej"><img src="assets/o_r_v7aerial.jpg" alt="v7 aerial east"><div class="stamp"><span>Superseded<br>tiles 1.2 m off</span></div><div class="lab">v7, 2 Dec · map datum not corrected</div></div>
+      <div class="ver rej"><img src="assets/o_r_prov.jpg" alt="Rejected street view"><div class="stamp"><span>Rejected<br>invented wall + steps</span></div><div class="lab">Rebuilt run, 3 Dec · a retaining wall and steps in neither the photo nor the plans</div></div>
+      <div class="ver rej"><img src="assets/m_r_failsolve.jpg" alt="Failed camera solve, Military Trail"><div class="stamp"><span>Unsolvable<br>RMS 22.6 px</span></div><div class="lab">Military Trail, top-ranked panorama · nine points, all 37–45 m away</div></div>
+    </div>
+    <div class="grid g3" style="margin-top:22px">
+      <div><p class="quote" style="font-size:24px">“The car is literally in the ground.”</p><div class="mono">Daniel, 2 Dec</div></div>
+      <div><p class="quote" style="font-size:24px">“The street view is off, the aerial is fine.”</p><div class="mono">Daniel, 2 Dec · it was the camera clamp</div></div>
+      <div><p class="quote" style="font-size:24px">“Remove this weird container.”</p><div class="mono">Daniel, 2 Dec · the garden suite</div></div>
+    </div>
+    <button class="re" id="wallre">Replay</button>
+    <h3 style="margin-top:14px">Six rejects, each with its reason</h3>
+    <p class="note">Each picture arrives clean, then its verdict lands, with the reason from the run notes. Daniel's own words run underneath as captions. Use: chapter 10. Imagery © Google.</p>
+    <div class="src">oriole-pkwy/ge/front.png · docs/drift-check-aerial-fail.jpg · docs/result-copper-gambrel-street.jpg · final_v7/copper-gambrel-aerial-east-share.jpg · improve/final-run/final_set/02-street-angle-PROVISIONAL.jpg · military-trail/camera/dDsS-188-failed-solve-check-small.jpg · tools/site-render/docs/WORKFLOW.md §4, §9 and §11 · research/daniel-messages.md</div>
+  </div>
+
+  <div class="tile reveal" style="margin-top:26px">
+    <span class="num mono">N · The finished sets</span>
+    <div class="seg" id="galseg" style="margin:0 0 14px"><button class="on" data-f="all">All 16</button><button data-f="o">Oriole Parkway</button><button data-f="s1">Fourplexes</button><button data-f="s2a">33 units</button><button data-f="s2b">60 units</button></div>
+    <p class="mono" style="margin:0 0 12px;opacity:.75">Blender render through the solved camera, blended into the scene by an image model; checked against the input.</p>
+    <div id="gal"></div>
+    <h3 style="margin-top:14px">Sixteen images, filtered by scheme</h3>
+    <p class="note">Every one passed the numbers and was accepted with a note by a reviewer that did not make it. None is "accepted clean". Tiles slide into place when the filter changes; each pushes in slowly on hover. Imagery and 3D data © Google.</p>
+    <div class="src">oriole-pkwy/improve/final-run/final_set/ (01, 03, 04, 05) · military-trail/final_set/ (01–12)</div>
+  </div>
+
+  <div class="tile reveal" style="margin-top:26px">
+    <span class="num mono">O · What it cost</span>
+    <div class="cost" id="cost">
+      <div class="row"><span>Oriole Parkway · day one, by eye<br><small style="opacity:.6">2 Dec · v1 to v7 · four models</small></span><i data-n="30" data-k="0"></i><span class="c" data-c="91.75">0</span></div>
+      <div class="row"><span>Oriole Parkway · rebuilt, measured<br><small style="opacity:.6">3 Dec · five views, two rounds</small></span><i data-n="9" data-k="4"></i><span class="c" data-c="30">0</span></div>
+      <div class="row"><span>Military Trail · measured<br><small style="opacity:.6">4 Dec · three schemes, three rounds</small></span><i data-n="17" data-k="12"></i><span class="c" data-c="42.5">0</span></div>
+    </div>
+    <button class="re" id="costre">Replay</button>
+    <h3 style="margin-top:14px">Guessing cost three times as much as measuring</h3>
+    <p class="note">Each square is one image-model generation; filled squares became a finished image. Day one spent 91.75 credits on 30 generations and kept none of them. The measured run at Oriole Parkway spent 30 credits on 9 and kept 4; Military Trail spent 42.5 on 17 and kept all 12 views. In dollars, about US$5.40, US$1.80 and US$2.50, at about 17 credits per dollar.</p>
+    <div class="src">Higgsfield account transaction history, 3–4 Dec 2026 UTC, matched to each site's generated files (research/credits.md). Dollar rate from the December 2026 credit price note, approximate.</div>
+  </div>
+</section>
+
+<section data-stage="dusk">
+  <div class="mono tag">04 · Choreography</div>
+  <h2 class="reveal">What moves, <em>chapter by chapter</em></h2>
+  <table class="reveal">
+    <tr><th>Chapter</th><th>Stage</th><th>Lead animation</th><th>Supporting</th></tr>
+    <tr><td>Hero</td><td>Paper</td><td>The Military Trail ground line draws itself, then the head-on street view floods in through it</td><td>Title words rise; two site cards</td></tr>
+    <tr><td>1 The ask</td><td>Paper</td><td>Daniel's "garbage in garbage out" typed in mono</td><td>Round 1 images with their measured errors</td></tr>
+    <tr><td>2 The ground</td><td>Paper</td><td>Plan over section (A), pinned while the text scrolls</td><td>Counter strip (C); cursor reads ground height</td></tr>
+    <tr><td>3 Plans first</td><td>Paper → draft</td><td>Pinned sheets (B)</td><td>Plans light up level by level</td></tr>
+    <tr><td>4 The camera</td><td>Draft</td><td>Control points pull the camera into place (D)</td><td>No-pick slider (E); camera inset</td></tr>
+    <tr><td>5 The map</td><td>Draft</td><td>Outlines slide 1.25 m onto the roofs (F)</td><td>Datum arrow and figures</td></tr>
+    <tr><td>6 The shot</td><td>Draft</td><td>Score bars (G1)</td><td>The honest no at Military Trail (G2)</td></tr>
+    <tr><td>7 The gates</td><td>Draft</td><td>Gate board (H)</td><td>Last row turns red</td></tr>
+    <tr><td>8 Into Google</td><td>Draft → dusk</td><td>Four-step scrub (I), pinned for a long scroll</td><td>Step captions</td></tr>
+    <tr><td>9 The finish</td><td>Dusk</td><td>Layer fan (J)</td><td>Blink comparator (K), slider (M)</td></tr>
+    <tr><td>10 What failed</td><td>Dusk</td><td>Wall of verdicts (L)</td><td>Daniel's lines as captions</td></tr>
+    <tr><td>11 The sets</td><td>Dusk</td><td>Filtered gallery (N)</td><td>Full-screen viewer with the slider</td></tr>
+    <tr><td>12 How</td><td>Dusk → paper</td><td>What it cost (O): squares fill per generation, credits count up</td><td>Page returns to paper; the method as a title block; credits and what is still unproven</td></tr>
+  </table>
+  <p class="note" style="margin-top:28px">Build notes: plain static site for GitHub Pages, shared with the Johannesburg story. GSAP ScrollTrigger for pinning, no 3D library needed for this story. Every animated block has a still fallback, and motion is off for readers who ask for reduced motion.</p>
+</section>
+
+</main>
+<script src="data.js"></script>
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const D=window.SR, NS='http://www.w3.org/2000/svg';
+const el=(n,a={},p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const tween=(dur,fn,done)=>{let t0=null;const st=ts=>{t0=t0||ts;const k=Math.min(1,(ts-t0)/dur);fn(k);k<1?requestAnimationFrame(st):done&&done()};requestAnimationFrame(st)};
+
+// hero: title words, ground line of Military Trail from the LiDAR lot profile
+(()=>{const h=$('#h1');let i=0;const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(w=>{if(!w.trim()){f.append(w);return}const s=document.createElement('span');s.textContent=w;s.style.animationDelay=(i++*.12)+'s';f.append(s)});c.replaceWith(f)}else walk(c)})};walk(h);
+const P=D.military.profile,svg=$('#heroline');const X=x=>20+x/153*520,Y=y=>40-y*10;
+const d='M'+P.x.map((x,k)=>X(x).toFixed(1)+' '+Y(P.y[k]).toFixed(1)).join('L');const p=el('path',{d},svg);p.style.setProperty('--L',p.getTotalLength());
+const t=el('text',{x:X(97),y:Y(-3.67)-12},svg);t.textContent='slope break · x 95 m';const t2=el('text',{x:X(153)-150,y:Y(-19.8)+22},svg);t2.textContent='−19.8 m at the rear lot line';})();
+
+// stage switching + reveals
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');e.target.dispatchEvent(new Event('seen'))}}),{threshold:.18});
+$$('.reveal,.band').forEach(e=>io.observe(e));
+const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)document.body.dataset.stage=e.target.dataset.stage}),{rootMargin:'-45% 0px -45% 0px'});
+$$('section[data-stage]').forEach(s=>so.observe(s));
+const onSeen=(sel,fn)=>$(sel).closest('.tile').addEventListener('seen',fn,{once:true});
+
+// ---------- A: plan over section ----------
+function marching(G,level,tf){// returns segments for one contour level on G.y[i][j] (i along x, j along z)
+  const segs=[],y=G.y;for(let i=0;i<G.nx-1;i++)for(let j=0;j<G.nz-1;j++){
+    const v=[y[i][j],y[i+1][j],y[i+1][j+1],y[i][j+1]],c=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]],pts=[];
+    for(let k=0;k<4;k++){const a=v[k],b=v[(k+1)%4];if((a<level)!==(b<level)){const t=(level-a)/(b-a),p=c[k],q=c[(k+1)%4];pts.push(tf(p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t))}}
+    if(pts.length===2)segs.push(pts);else if(pts.length===4){segs.push([pts[0],pts[1]]);segs.push([pts[2],pts[3]])}}
+  return segs}
+const PS={military:{xr:[-25,160],zr:[-48,48],ex:2.5,title:'A lot that is not one slope',
+  note:'The plan (top) and the ground section along the lot (bottom) share one horizontal scale. The lot is level for its first 95 m, then the valley wall drops about 16 m. A single plane fitted to it (dashed) is meaningless, so the procedure stopped using one slope here. Hover to read the ground height. Vertical scale ×2.5.'},
+  oriole:{xr:[-22,48],zr:[-15,15],ex:10,title:'The slope that was not there',
+  note:'The first model lifted the rear of the lot by 0.041 m per metre, read off Google\'s mesh, which sits on the tree crowns (dashed). LiDAR ground (solid; each dot is a 2 m bin, sized by its point count) shows the lot about flat: the old model was up to 1.87 m too high at the back. Vertical scale ×10.'}};
+let psKey='military';
+function buildPS(){
+  const host=$('#ps');host.classList.remove('go');const svg=$('#pssvg');svg.innerHTML='';const S=D[psKey],C=PS[psKey];
+  $('#psh').textContent=C.title;$('#psnote').textContent=C.note;
+  const W=1000,sx=W/(C.xr[1]-C.xr[0]),PH=(C.zr[1]-C.zr[0])*sx;
+  const X=x=>(x-C.xr[0])*sx, Z=z=>(z-C.zr[0])*sx;
+  const prof=S.profile, ymin=Math.min(...prof.y,psKey==='oriole'?-1:-21), ymax=psKey==='oriole'?1.6:1.5;
+  const sy=sx*C.ex, SEC=(ymax-ymin)*sy, top=PH+50, Y=y=>top+(ymax-y)*sy;
+  svg.setAttribute('viewBox',`-48 -30 ${W+58} ${top+SEC+70}`);
+  const stroke=(n,d,dl)=>{const L=n.getTotalLength?n.getTotalLength():200;n.classList.add('s');n.style.setProperty('--len',L);n.style.setProperty('--d',d+'s');n.style.setProperty('--dl',dl+'s')};
+  const fade=(n,dl,o=1)=>{n.classList.add('f');n.style.setProperty('--dl',dl+'s');n.style.setProperty('--o',o);return n};
+  const clip=el('clipPath',{id:'pclip'},el('defs',{},svg));el('rect',{x:0,y:0,width:W,height:PH},clip);
+  const plan=el('g',{'clip-path':'url(#pclip)'},svg);
+  el('rect',{x:0,y:0,width:W,height:PH,fill:'none',stroke:'var(--rule)'},svg);
+  // 1 contours (LiDAR terrain grid)
+  if(S.grid){const G=S.grid,tf=(i,j)=>[X(G.x0+(i+.5)*G.cell),Z(G.z0+(j+.5)*G.cell)];
+    for(let lv=0;lv>=-24;lv-=1){const g=fade(el('g',{},plan),.2+(-lv)*.05,lv%5===0?.75:.32);
+      marching(G,lv,tf).forEach(s=>el('line',{x1:s[0][0].toFixed(1),y1:s[0][1].toFixed(1),x2:s[1][0].toFixed(1),y2:s[1][1].toFixed(1),stroke:'var(--fg)','stroke-width':lv%5===0?.9:.45},g))}}
+  // 2 parcels
+  const pg=fade(el('g',{},plan),1.0,.5);S.parcels.forEach(p=>el('path',{d:'M'+p.map(q=>X(q[0]).toFixed(1)+' '+Z(q[1]).toFixed(1)).join('L')+'Z',fill:'none',stroke:'var(--fg)','stroke-width':.6,'stroke-dasharray':'4 3'},pg));
+  // 3 roads
+  const rg=fade(el('g',{},plan),1.4,.6);S.roads.forEach(r=>el('path',{d:'M'+r.p.map(q=>X(q[0]).toFixed(1)+' '+Z(q[1]).toFixed(1)).join('L'),fill:'none',stroke:'var(--fg)','stroke-width':9,'stroke-linecap':'round',opacity:.18},rg));
+  // 4 LiDAR outlines
+  S.outlines.forEach((o,i)=>{const n=el('path',{d:'M'+o.p.map(q=>X(q[0]).toFixed(1)+' '+Z(q[1]).toFixed(1)).join('L')+'Z',fill:o.on?'none':'color-mix(in srgb,var(--fg) 14%,transparent)',stroke:'var(--fg)','stroke-width':.9},plan);fade(n,1.8+i*.08)});
+  // 5 lot
+  const lot=el('path',{d:'M'+S.lot.map(q=>X(q[0]).toFixed(1)+' '+Z(q[1]).toFixed(1)).join('L')+'Z',fill:'none',stroke:'var(--accent)','stroke-width':2.4},svg);stroke(lot,1.8,2.4);
+  const lf=el('path',{d:lot.getAttribute('d'),fill:'var(--accent)'},svg);fade(lf,3.6,.1);
+  // section axes
+  const ax=el('g',{},svg);fade(ax,.4,.6);
+  const stp=psKey==='oriole'?.5:5;for(let v=Math.ceil(ymin/stp)*stp;v<=ymax;v+=stp){el('line',{x1:0,x2:W,y1:Y(v),y2:Y(v),stroke:'var(--rule)'},ax);const t=el('text',{x:-6,y:Y(v)+3,'text-anchor':'end'},ax);t.textContent=(v>0?'+':'')+v+' m'}
+  for(let x=Math.ceil(C.xr[0]/10)*10;x<=C.xr[1];x+=(psKey==='oriole'?5:20)){el('line',{x1:X(x),x2:X(x),y1:top+SEC,y2:top+SEC+5,stroke:'var(--fg)'},ax);const t=el('text',{x:X(x),y:top+SEC+17,'text-anchor':'middle'},ax);t.textContent=x+' m'}
+  const lab=el('text',{x:0,y:top-14,class:'lbl'},svg);lab.textContent='SECTION ALONG THE LOT · GROUND ABOVE THE FRONT CORNER · VERTICAL ×'+C.ex;fade(lab,.5);
+  const lab2=el('text',{x:0,y:-12,class:'lbl'},svg);lab2.textContent='PLAN · LOT FRAME, METRES · DEPTH TO THE RIGHT';fade(lab2,.2);
+  // profile line + bins
+  const pd='M'+prof.x.map((x,k)=>X(x).toFixed(1)+' '+Y(prof.y[k]).toFixed(1)).join('L');
+  const area=el('path',{d:pd+`L${X(prof.x.at(-1))} ${top+SEC}L${X(prof.x[0])} ${top+SEC}Z`,fill:'var(--fg)'},svg);fade(area,3.4,.07);
+  const pl=el('path',{d:pd,fill:'none',stroke:'var(--fg)','stroke-width':2},svg);stroke(pl,2.6,.9);
+  prof.x.forEach((x,k)=>{const c=el('circle',{cx:X(x),cy:Y(prof.y[k]),r:Math.max(1,Math.log10(prof.points[k]+1)*(psKey==='oriole'?2.1:.95)),fill:'var(--fg)'},svg);fade(c,1+k*(2.4/prof.x.length),.7)});
+  if(psKey==='oriole'){
+    const x1=prof.x.at(-1)+.5,tl=el('line',{x1:X(0),y1:Y(0),x2:X(x1),y2:Y(.041*x1),stroke:'var(--fail)','stroke-width':2,'stroke-dasharray':'7 5'},svg);stroke(tl,1.4,3.6);tl.style.strokeDasharray='';tl.setAttribute('stroke-dasharray','7 5');tl.classList.remove('s');fade(tl,3.6);
+    const gap=el('path',{d:'M'+prof.x.map((x,k)=>X(x)+' '+Y(.041*x)).join('L')+'L'+prof.x.slice().reverse().map((x,k)=>X(x)+' '+Y(prof.y[prof.x.length-1-k])).join('L')+'Z',fill:'var(--fail)'},svg);fade(gap,4.6,.18);
+    const t=el('text',{x:X(19),y:Y(1.25),class:'lbl'},svg);t.textContent='TILE MESH SLOPE 0.041 / m (ON TREE CROWNS)';fade(t,4);
+    const big=el('text',{x:X(34.5),y:Y(.85),class:'big'},svg);fade(big,4.6);count(big,1.87,2,' m',5000);
+    const t3=el('text',{x:X(34.5),y:Y(.85)+16},svg);t3.textContent='too high at the rear lot line';fade(t3,5);
+    const t4=el('text',{x:X(1),y:Y(-.62)+14},svg);t4.textContent='LIDAR GROUND · GTA 2023, 3,191,984 POINTS';fade(t4,3.2);
+  }else{
+    const n=prof.x.length,mx=prof.x.reduce((a,b)=>a+b)/n,my=prof.y.reduce((a,b)=>a+b)/n,b=S.profile.fittedSlope,a=my-b*mx;
+    const fl=el('line',{x1:X(prof.x[0]),y1:Y(a+b*prof.x[0]),x2:X(prof.x.at(-1)),y2:Y(a+b*prof.x.at(-1)),stroke:'var(--fail)','stroke-width':1.6,'stroke-dasharray':'7 5'},svg);fade(fl,4.4);
+    const ft=el('text',{x:X(4),y:Y(a+b*4)-10,fill:'var(--fail)'},svg);ft.textContent='ONE PLANE FIT, '+b.toFixed(3)+' / m: MEANINGLESS HERE';ft.setAttribute('style','fill:var(--fail)');fade(ft,4.6);
+    const yb=prof.y[prof.x.indexOf(95)],ye=prof.y[prof.x.indexOf(139)];
+    const wall=el('rect',{x:X(95),y:0,width:X(139)-X(95),height:top+SEC,fill:'var(--accent)'},svg);fade(wall,3.8,.07);
+    [95,139].forEach(x=>{const l=el('line',{x1:X(x),x2:X(x),y1:0,y2:top+SEC,stroke:'var(--accent)','stroke-width':.8,'stroke-dasharray':'3 3'},svg);fade(l,3.8)});
+    const t=el('text',{x:X(96),y:Y(1)},svg);t.setAttribute('class','lbl');t.textContent='SLOPE BREAK · x 95 m';fade(t,3.9);
+    const big=el('text',{x:X(101),y:Y(-1.2),class:'big'},svg);fade(big,4.2);count(big,ye-yb,1,' m',4300,'−');
+    const t2=el('text',{x:X(101),y:Y(-1.2)+16},svg);t2.textContent='the valley wall, x 95 to 139 m';fade(t2,4.6);
+    const big2=el('text',{x:X(2),y:Y(-8),class:'big'},svg);fade(big2,5);count(big2,prof.y.at(-1),1,' m front to rear',5200,'−');
+    const sk=el('text',{x:X(-22),y:Z(16)},svg);sk.setAttribute('class','lbl');sk.textContent='FRONT LINE SKEWED 30.6°';fade(sk,3.4);
+    const t5=el('text',{x:X(4),y:Z(-40)},svg);t5.textContent='CONTOURS 1 m FROM LIDAR GROUND · GTA 2023';fade(t5,1.2);
+  }
+  // legend
+  const lg=$('#pslegend');lg.innerHTML='';[['var(--fg)','LiDAR contours (1 m)',psKey==='military'],['var(--fg)','City parcel fabric',1],['var(--fg)','OpenStreetMap roads',1],['var(--fg)','LiDAR roof outlines',1],['var(--accent)','The lot',1],['var(--fail)','What the old method assumed',1]].filter(x=>x[2]).forEach((x,i)=>{const s=document.createElement('span');s.innerHTML=`<i style="color:${x[0]}"></i>${x[1]}`;lg.append(s);setTimeout(()=>s.classList.add('on'),400+i*500)});
+  // cursor
+  const cur=el('g',{class:'cur',opacity:0},svg),cl1=el('line',{y1:0,y2:top+SEC},cur),cd=el('circle',{r:4,fill:'var(--accent)'},cur);
+  svg.onpointermove=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());const x=q.x/sx+C.xr[0];
+    if(x<prof.x[0]||x>prof.x.at(-1)){cur.setAttribute('opacity',0);$('#psread').innerHTML='&nbsp;';return}
+    let k=1;while(k<prof.x.length-1&&prof.x[k]<x)k++;const t=(x-prof.x[k-1])/(prof.x[k]-prof.x[k-1]),y=prof.y[k-1]+(prof.y[k]-prof.y[k-1])*cl(t,0,1);
+    cur.setAttribute('opacity',1);cl1.setAttribute('x1',X(x));cl1.setAttribute('x2',X(x));cd.setAttribute('cx',X(x));cd.setAttribute('cy',Y(y));
+    $('#psread').textContent=`depth ${x.toFixed(1)} m · ground ${y>=0?'+':''}${y.toFixed(2)} m · ${(S.origin+y).toFixed(2)} m CGVD2013`};
+  svg.onpointerleave=()=>{cur.setAttribute('opacity',0);$('#psread').innerHTML='&nbsp;'};
+  requestAnimationFrame(()=>requestAnimationFrame(()=>host.classList.add('go')));
+}
+function count(node,to,f,u,delay,sign=''){node.textContent=sign+(0).toFixed(f)+u;setTimeout(()=>tween(1400,k=>{node.textContent=sign+Math.abs(to*ease(k)).toFixed(f)+u}),delay)}
+$('#pstile').addEventListener('seen',buildPS,{once:true});
+$$('#psseg button').forEach(b=>b.onclick=()=>{$$('#psseg button').forEach(x=>x.classList.toggle('on',x===b));psKey=b.dataset.k;buildPS()});
+$('#psre').onclick=buildPS;
+
+// B: pins
+$$('#pins img').forEach(i=>{const base=i.style.transform;i.onmouseenter=()=>{i.style.transform='rotate(0deg) scale(1.06)';i.style.zIndex=3};i.onmouseleave=()=>{i.style.transform=base;i.style.zIndex=''}});
+// C: counters
+onSeen('#counts',()=>$$('#counts .dnum').forEach((n,i)=>setTimeout(()=>tween(1600,k=>{const v=+n.dataset.to*ease(k),f=+n.dataset.f;n.textContent=(f?v.toFixed(f):Math.round(v).toLocaleString())+(n.dataset.u||'')}),i*250)));
+
+// ---------- D: camera solve ----------
+(()=>{const S=D.oriole.solve,svg=$('#solve svg'),g=el('g',{},svg),rows=[];
+S.pts.forEach(p=>{const l=el('line',{class:'res'},g),c=el('circle',{class:'rp',r:9},g);el('circle',{class:'pick',cx:p.uv[0],cy:p.uv[1],r:16},g);rows.push([p,l,c])});
+const parse=s=>s.cam.split(',').map(Number),A=parse(S.initial),B=parse(S.solved);
+// inset: lot and camera wedges in the lot frame (x up, z right)
+const isv=$('#inset svg'),P=([x,z])=>[z,-x];
+el('path',{d:'M'+D.oriole.lot.map(q=>P(q).join(' ')).join('L')+'Z',fill:'#8CC0E833',stroke:'#8CC0E8','stroke-width':.5},isv);
+const bear=74.96, hf=75; // lot depth bearing (scene-data.js); horizontal field of view for vfov 46.69 at 16:9
+const wedge=(c,col)=>{const g=el('g',{},isv);const ang=(c[3]-bear)*Math.PI/180,len=36;const r=(a)=>[c[0]+Math.cos(a)*len,c[2]+Math.sin(a)*len];const h=hf/2*Math.PI/180;
+  const p0=P([c[0],c[2]]),p1=P(r(ang-h)),p2=P(r(ang+h));el('path',{d:`M${p0}L${p1}L${p2}Z`,fill:col,opacity:.18},g);el('circle',{cx:p0[0],cy:p0[1],r:1.2,fill:col},g);return g};
+el('text',{x:-28,y:-31},isv).textContent='CAMERA OVER THE LOT';
+const gA=wedge(A,'#FF5A3C');const gB=wedge(B,'#7CE0A0');gB.setAttribute('opacity',0);
+function set(k){const e=ease(k);let ss=0,worst=0;rows.forEach(([p,l,c])=>{const x=p.ri[0]+(p.re[0]-p.ri[0])*e,y=p.ri[1]+(p.re[1]-p.ri[1])*e;l.setAttribute('x1',p.uv[0]);l.setAttribute('y1',p.uv[1]);l.setAttribute('x2',x);l.setAttribute('y2',y);c.setAttribute('cx',x);c.setAttribute('cy',y);const d=Math.hypot(x-p.uv[0],y-p.uv[1]);ss+=d*d;worst=Math.max(worst,d)});
+  $('#rms').textContent=Math.sqrt(ss/rows.length).toFixed(1)+' px';$('#worst').textContent=worst.toFixed(1)+' px';$('#moved').textContent=(S.delta.position_m*e).toFixed(2)+' m';gB.setAttribute('opacity',e);gA.setAttribute('opacity',1-e*.6)}
+function run(){$('#solve').classList.remove('done');$('#gate').textContent='—';set(0);setTimeout(()=>tween(3200,set,()=>{$('#solve').classList.add('done');$('#gate').textContent='7/7 pass'}),900)}
+set(0);onSeen('#solve',run);$('#solvere').onclick=run})();
+
+// sliders (E, M)
+$$('.sl').forEach(s=>{const mv=e=>{const r=s.getBoundingClientRect();s.style.setProperty('--x',cl((e.clientX-r.left)/r.width*100,0,100)+'%')};
+s.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')mv(e)});s.addEventListener('pointerdown',mv);
+s.closest('.tile').addEventListener('seen',()=>tween(1800,k=>s.style.setProperty('--x',(50+Math.sin(k*Math.PI*2)*32)+'%')),{once:true})});
+$$('#slseg button').forEach(b=>b.onclick=()=>{$$('#slseg button').forEach(x=>x.classList.toggle('on',x===b));const [a,c,la,lb]=b.dataset.a.split('|'),s=$('#sl2');$('img',s).src='assets/'+a+'.jpg';$('.top img',s).src='assets/'+c+'.jpg';$$('.cap',s)[0].textContent=la;$$('.cap',s)[1].textContent=lb;tween(1600,k=>s.style.setProperty('--x',(50+Math.sin(k*Math.PI*2)*32)+'%'))});
+
+// ---------- F: datum ----------
+(()=>{const O=D.oriole,svg=$('#datum svg'),s=30.85,cx=15.02,P=q=>[800+q[1]*s-200,800-(q[0]-cx)*s-200];
+const g=el('g',{},svg);O.outlines.forEach(o=>el('path',{class:'ol',d:'M'+o.p.map(q=>P(q).map(v=>v.toFixed(1)).join(' ')).join('L')+'Z'},g));
+el('path',{class:'lot',d:'M'+O.lot.map(q=>P(q).join(' ')).join('L')+'Z'},g);
+const dx=O.shift[1]*s,dy=-O.shift[0]*s,mag=Math.hypot(O.shift[0],O.shift[1]);
+const c0=P([16,0]);const ar=el('line',{class:'arrow',x1:c0[0]+dx*3,y1:c0[1]+dy*3,x2:c0[0],y2:c0[1]},svg);
+let off=1;function show(o,anim=true){off=o;$('#datum').classList.toggle('off',!!o);g.style.transform=o?`translate(${dx}px,${dy}px)`:'translate(0px,0px)';$$('#dseg button').forEach(b=>b.classList.toggle('on',+b.dataset.s===o));
+  const from=o?0:mag,to=o?mag:0;tween(anim?1600:1,k=>$('#dnum').textContent=(from+(to-from)*ease(k)).toFixed(2)+' m')}
+show(1,false);$$('#dseg button').forEach(b=>b.onclick=()=>show(+b.dataset.s));
+onSeen('#datum',()=>setTimeout(()=>show(0),900))})();
+
+// ---------- G1: bars ----------
+(()=>{const host=$('#bars'),shots=D.oriole.shots.slice(1).sort((a,b)=>a.rank-b.rank);
+shots.forEach(s=>{const r=document.createElement('div');r.className='row'+(s.rank===1?' win':'');r.innerHTML=`<span>${s.pano} · ${s.date}</span><i><b></b><u></u></i><span>${s.score.toFixed(1)}</span>`;host.append(r);r._s=s});
+onSeen('#bars',()=>$$('#bars .row').forEach((r,i)=>setTimeout(()=>{$('b',r).style.width=r._s.score+'%';$('u',r).style.width=(r._s.leaf*100)+'%'},i*160)))})();
+// G2: foliage
+onSeen('#veg',()=>{setTimeout(()=>{$('#veg').classList.add('go');tween(2600,k=>$('#vegpct').firstChild.textContent=Math.round(97*ease(k))+'%',()=>$('#vegtile').classList.add('hit'))},600)});
+
+// ---------- H: gates ----------
+const GATES=[['Camera solve, 12 LiDAR points','RMS 22.2 px','≤ 1.12 × stated','PASS'],['Blind second picks, other agent','0.03 m · 0.1°','≤ 0.15 m','PASS'],['Datum, computed vs measured','+0.39,+1.19 / +0.38,+1.12 m','agree within 0.1 m','PASS'],['Height on LiDAR grade','11.92 m','12.0 m','PASS'],
+ ['Drift: building shift','0.56 %','2.5 %','PASS'],['Drift: building scale','0.64 %','3.5 %','PASS'],['Drift: edge distance, median','1.70 %','2.0 %','PASS'],['Look review, two other agents','yard invented, wall gone','by eye','NOTE']];
+function gates(){const h=$('#gates');$$('#gates .g:not(.h)').forEach(x=>x.remove());GATES.forEach((g,i)=>{const r=document.createElement('div');r.className='g'+(g[3]==='NOTE'?' bad':'');r.innerHTML=`<span>${String(i+1).padStart(2,'0')}</span><span>${g[0]}</span><span class="v"></span><span>${g[2]}</span><span class="p"></span>`;h.append(r);
+  setTimeout(()=>{r.classList.add('on');const v=$('.v',r),p=$('.p',r);let n=0;const chars='0123456789.%·';const iv=setInterval(()=>{n++;v.textContent=n<8?g[1].replace(/[0-9]/g,()=>chars[Math.random()*10|0]):g[1];if(n>=8){clearInterval(iv);p.textContent=g[3]}},45)},400+i*420)})}
+onSeen('#gates',gates);$('#gatere').onclick=gates;
+
+// ---------- I: into the tiles ----------
+(()=>{const ims=$$('#into img'),r=$('#intor'),st=$$('#intosteps div');
+function set(v){ims.forEach((im,i)=>{im.style.opacity=i===0?1:cl(v-i+1,0,1)});const k=Math.round(v);st.forEach((d,i)=>d.classList.toggle('on',i===k));r.value=v}
+r.oninput=()=>set(+r.value);st.forEach(d=>d.onclick=()=>{const a=+r.value,b=+d.dataset.i;tween(900,k=>set(a+(b-a)*ease(k)))});
+onSeen('#into',()=>{let i=0;const step=()=>{if(i>=3)return;const a=i;i++;tween(1500,k=>set(a+ease(k)),()=>setTimeout(step,900))};setTimeout(step,800)})})();
+
+// ---------- J: layer fan ----------
+(()=>{const L=$$('#fan .ly');let mode='fan';
+function lay(){L.forEach((l,i)=>{const n=L.length-1-i;l.style.zIndex=i;l.style.transform=mode==='fan'?`translate3d(${(i-1.5)*6}%,${(1.5-i)*16}%,${i*40}px) rotateX(50deg) rotateZ(-22deg)`:'none';l.style.opacity=mode==='stack'&&i<3?0:1})}
+L.forEach((l,i)=>{l.onmouseenter=()=>{if(mode==='fan')l.style.transform+=' translateZ(80px)'};l.onmouseleave=lay});
+$$('#fanseg button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$$('#fanseg button').forEach(x=>x.classList.toggle('on',x===b));lay()});
+mode='stack';lay();onSeen('#fan',()=>setTimeout(()=>{mode='fan';lay()},500))})();
+
+// ---------- K: blink ----------
+(()=>{const ims=$$('#blink img'),bs=$$('#blinkdots button[data-i]'),names=['Model on the tiles','Blender input','Finished (Seedream 5.5)'];let iv=null,cur=0;
+const show=i=>{cur=i;ims.forEach((m,k)=>m.classList.toggle('on',k===i));bs.forEach((b,k)=>b.classList.toggle('on',k===i));$('#blinkc').textContent=names[i]};
+bs.forEach(b=>b.onclick=()=>{clearInterval(iv);iv=null;show(+b.dataset.i)});
+$('#blinkgo').onclick=()=>{if(iv){clearInterval(iv);iv=null;return}iv=setInterval(()=>show(cur===1?2:1),550)};
+onSeen('#blink',()=>{show(1);iv=setInterval(()=>show(cur===1?2:1),550);setTimeout(()=>{clearInterval(iv);iv=null},6000)})})();
+
+// ---------- L: verdicts ----------
+function stamps(){$$('#wall .ver').forEach((r,i)=>{r.classList.remove('hit');setTimeout(()=>r.classList.add('hit'),500+i*520)})}
+onSeen('#wall',stamps);$('#wallre').onclick=stamps;
+
+// ---------- N: gallery ----------
+(()=>{const items=[['o_f1','o','Street, head-on'],['o_f3','o','Aerial NW'],['o_f4','o','Aerial SW'],['o_f5','o','Aerial east']];
+const v=['street side, low','west','east','ravine'];[['s1','Fourplexes'],['s2a','33 units'],['s2b','60 units']].forEach(([k,n],si)=>v.forEach((w,j)=>items.push(['m_f'+String(si*4+j+1).padStart(2,'0'),k,n+' · '+w])));
+const host=$('#gal');items.forEach(([f,k,c])=>{const fg=document.createElement('figure');fg.dataset.k=k;fg.innerHTML=`<img src="assets/${f}.jpg" alt="${c}" loading="lazy"><figcaption>${c}</figcaption>`;host.append(fg)});
+const F=$$('#gal figure');
+$$('#galseg button').forEach(b=>b.onclick=()=>{const first=new Map(F.map(f=>[f,f.getBoundingClientRect()]));$$('#galseg button').forEach(x=>x.classList.toggle('on',x===b));
+  F.forEach(f=>f.classList.toggle('out',!(b.dataset.f==='all'||f.dataset.k===b.dataset.f)));
+  F.forEach(f=>{if(f.classList.contains('out'))return;const a=first.get(f),z=f.getBoundingClientRect();if(!a.width){f.animate([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],{duration:500,easing:'ease-out'});return}
+    f.animate([{transform:`translate(${a.left-z.left}px,${a.top-z.top}px) scale(${a.width/z.width})`,transformOrigin:'top left'},{transform:'none',transformOrigin:'top left'}],{duration:700,easing:'cubic-bezier(.2,.8,.1,1)'})})})})();
+
+// ---------- O: cost ----------
+const fmt = v => (Math.round(v * 100) / 100).toString();
+function cost(){$$('#cost .row').forEach((r,ri)=>{const i=$('i',r),n=+i.dataset.n,k=+i.dataset.k,c=$('.c',r);i.innerHTML='';const sq=[];for(let q=0;q<n;q++){const b=document.createElement('b');if(q>=n-k)b.className='k';i.append(b);sq.push(b)}
+  sq.forEach((b,q)=>setTimeout(()=>b.classList.add('on'),300+ri*500+q*45));setTimeout(()=>tween(1200,e=>c.textContent=fmt(+c.dataset.c*ease(e))+' cr'),300+ri*500)})}
+onSeen('#cost',cost);$('#costre').onclick=cost;
+</script>
+</body>
+</html>

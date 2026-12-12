@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daniel Du · Measured pictures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght,SOFT,WONK@9..144,100..900,0..100,0..1&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#EFE9DC;--graphite:#2B2A28;--brick:#B24A30;--gold:#E0A63F;--draft:#14263F;--night:#0D1016;--rule:rgba(43,42,40,.2)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--graphite);font-family:'Instrument Sans',system-ui,sans-serif;font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.2;background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);background-size:40px 40px}
+main{position:relative;max-width:1280px;margin:0 auto;padding:9vh 5vw 12vh}
+.mono{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.07em;text-transform:uppercase}
+.kick{display:flex;gap:14px;align-items:center;color:var(--brick)}.kick::before{content:"";width:40px;height:1px;background:currentColor}
+h1{font-family:'Fraunces',serif;font-weight:330;font-size:clamp(52px,9.5vw,150px);line-height:.98;letter-spacing:-.025em;margin:26px 0 0;font-variation-settings:"SOFT" 70,"WONK" 1,"opsz" 144}
+h1 em{font-style:normal;color:var(--brick);font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;font-weight:280}
+h1 span{display:inline-block;opacity:0;transform:translateY(.5em) rotate(3deg);animation:rise 1s cubic-bezier(.2,.8,.1,1) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.lede{font-size:21px;max-width:50ch;margin:30px 0 0;opacity:.85}
+.work{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;margin-top:9vh}
+@media(max-width:860px){.work{grid-template-columns:1fr}}
+a.card{display:block;color:inherit;text-decoration:none;position:relative}
+.pic{position:relative;overflow:hidden;border-radius:4px;aspect-ratio:16/10;background:#0002}
+.card:nth-child(2) .pic{aspect-ratio:4/3.33}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 1.4s cubic-bezier(.2,.7,.1,1)}
+.pic .top{clip-path:circle(0 at 50% 50%);transition:clip-path .5s ease-out}
+.card:hover .pic img{transform:scale(1)}
+.n{position:absolute;left:14px;top:12px;z-index:2;color:#fff;background:#000a;padding:4px 9px;border-radius:2px}
+h2{font-family:'Fraunces',serif;font-weight:360;font-size:clamp(28px,3.2vw,44px);line-height:1.05;letter-spacing:-.02em;margin:18px 0 0;font-variation-settings:"SOFT" 60,"WONK" 1,"opsz" 144}
+.card p{margin:10px 0 0;max-width:46ch;opacity:.8}
+.go{display:inline-block;margin-top:14px;color:var(--brick);border-bottom:1px solid currentColor;padding-bottom:2px}
+.band{display:flex;height:46px;margin-top:11vh}.band i{flex:1;position:relative}.band i::after{content:"";position:absolute;inset:27%;background:var(--c2);transform:rotate(45deg)}
+footer{margin-top:28px;font-size:13px;opacity:.7}
+</style>
+</head>
+<body>
+<main>
+  <div class="kick mono">Daniel Du · Selected work · Draft for review</div>
+  <h1 id="h">Pictures of buildings that are <em>measured,</em> not imagined</h1>
+  <p class="lede">I make renderings of proposed buildings where the design in the picture is the real design, on the real ground, among the real neighbours. These are two accounts of how.</p>
+  <div class="work">
+    <a class="card" href="johannesburg/">
+      <div class="pic"><span class="n mono">01 · Johannesburg</span><img src="johannesburg/assets/raw_ext.jpg" alt=""><img class="top" src="johannesburg/assets/final_ext.jpg" alt="Finished aerial of a proposed sports, gym, medical and retail complex"></div>
+      <h2>From a pencil sketch to a drone flight</h2>
+      <p>A sports dome, gym, medical centre and shops on a vacant corner: sketch, site plan, model, 20 fixed cameras, and one 7:46 take through every building. Four days.</p>
+      <span class="go mono">Scroll the story →</span>
+    </a>
+    <a class="card" href="toronto/">
+      <div class="pic"><span class="n mono">02 · Toronto</span><img src="toronto/assets/o_l_final.jpg" alt="Proposed building placed in a real Toronto street view"><img class="top" src="toronto/assets/o_l_photo.jpg" alt="The same view today"></div>
+      <h2>Measured, not eyeballed</h2>
+      <p>Two residential lots. The slope from LiDAR, the street camera solved from 14 surveyed points, the building placed in the real scan. Design studies for the full story.</p>
+      <span class="go mono">See the studies →</span>
+    </a>
+  </div>
+  <div class="band" id="band"></div>
+  <footer class="mono">Move over a picture to look through it · Imagery and 3D data © Google where shown · Tenants illustrative</footer>
+</main>
+<script>
+const h=document.getElementById('h');let i=0;(function w(n){[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(t=>{if(!t.trim()){f.append(t);return}const s=document.createElement('span');s.textContent=t;s.style.animationDelay=(i++*.08)+'s';f.append(s)});c.replaceWith(f)}else w(c)})})(h);
+document.querySelectorAll('.pic').forEach(p=>{const t=p.querySelector('.top');p.addEventListener('pointermove',e=>{const r=p.getBoundingClientRect();t.style.transition='none';t.style.clipPath=`circle(${Math.max(110,r.width*.2)}px at ${e.clientX-r.left}px ${e.clientY-r.top}px)`});p.addEventListener('pointerleave',()=>{t.style.transition='';t.style.clipPath='circle(0 at 50% 50%)'});
+ if(matchMedia('(hover:none)').matches)t.style.clipPath='inset(0 0 0 50%)'});
+const cols=[['#B24A30','#E0A63F'],['#14263F','#8CC0E8'],['#8566B8','#F5F2EA'],['#E0A63F','#0D1016'],['#2F6B4F','#E0A63F'],['#F5F2EA','#B24A30']];const b=document.getElementById('band');for(let k=0;k<26;k++){const d=document.createElement('i');d.style.background=cols[k%6][0];d.style.setProperty('--c2',cols[k%6][1]);b.append(d)}
+</script>
+</body>
+</html>
