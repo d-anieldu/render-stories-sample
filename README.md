@@ -1,9 +1,9 @@
-# Render stories (sample)
+# Daniel Du: portfolio site (draft for review)
 
-Draft portfolio site for review. Static files, no build step.
+Static files, no build step. Search engines are asked not to index it.
 
-- `index.html`: landing page
-- `johannesburg/`: scroll story of the Fourways project
-- `military-trail/` and `oriole-parkway/`: the two Toronto stories
+- `index.html`: home page (hero, statement, selected work, approach, film strip, about, contact)
+- `johannesburg/`, `military-trail/`, `oriole-parkway/`: one scroll story each, built from Daniel's script
+- `shared/site.css`, `shared/site.js`: the dark theme, header, next-project panel and footer used on every page
 
-Sources live outside this folder; this is a published copy. Search engines are asked not to index it.
+Sources live outside this folder; this is a published copy.

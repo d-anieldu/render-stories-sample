@@ -1,0 +1,40 @@
+/* Shared look for every page: dark, one yellow accent, grotesk type. Loaded after each page's own stylesheet. */
+@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+:root{
+  --paper:#111111; --graphite:#F4F2EC; --draft:#0E1013; --line:#F5C33B; --night:#0A0A0A; --brick:#F5C33B; --gold:#F5C33B;
+  --rule:rgba(255,255,255,.1);
+  --disp:'Hanken Grotesk',system-ui,sans-serif; --body:'Hanken Grotesk',system-ui,sans-serif; --mono:'DM Mono',ui-monospace,monospace;
+}
+body{--bg:var(--paper);--fg:var(--graphite);--rule:rgba(255,255,255,.1);--accent:var(--gold);font-family:var(--body)}
+body[data-stage="draft"]{--bg:var(--draft);--fg:#F4F2EC;--rule:rgba(255,255,255,.1);--accent:var(--gold)}
+body[data-stage="dusk"]{--bg:var(--night);--fg:#F4F2EC;--rule:rgba(255,255,255,.1);--accent:var(--gold)}
+body::before{opacity:.35!important}
+h1,h2,h3{font-family:var(--disp)!important;font-weight:500!important;letter-spacing:-.035em!important;font-variation-settings:normal!important}
+h1 em,h2 em,h3 em,em{font-weight:500!important;font-variation-settings:normal!important;color:var(--gold)}
+.big,.n,#tc{font-family:var(--disp)!important;font-variation-settings:normal!important;font-weight:500!important;letter-spacing:-.03em}
+a.home,#clock{display:none!important}
+#rail{top:54%}
+#hero .pin{background:#111;color:#F4F2EC}
+#hero .hint{color:var(--gold)}
+/* site header */
+.sitehead{position:fixed;left:0;right:0;top:0;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:16px 26px;color:#fff;transition:background .4s,backdrop-filter .4s,transform .4s}
+.sitehead.solid{background:rgba(10,10,10,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.sitehead.hide{transform:translateY(-110%)}
+.sitehead a{color:inherit;text-decoration:none}
+.sitehead .mark{font-family:var(--disp);font-weight:600;font-size:17px;letter-spacing:-.02em;line-height:1.05}
+.sitehead .mark small{display:block;font-family:var(--mono);font-weight:400;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin-top:3px}
+.sitehead .tag{font-size:13.5px;opacity:.85;position:absolute;left:50%;transform:translateX(-50%)}
+.sitehead nav{display:flex;gap:22px;align-items:center;font-size:14px}
+.sitehead nav a{opacity:.85}.sitehead nav a:hover{opacity:1}
+.sitehead .pill{background:var(--gold);color:#111!important;opacity:1!important;padding:10px 20px;border-radius:99px;font-weight:600;font-size:13.5px;transition:transform .25s}
+.sitehead .pill:hover{transform:scale(1.05)}
+@media(max-width:860px){.sitehead .tag,.sitehead nav a:not(.pill){display:none}}
+/* next project */
+.nextproj{position:relative;z-index:30;display:block;height:92vh;overflow:hidden;color:#fff;text-decoration:none;background:#000}
+.nextproj img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;transform:scale(1.06);transition:transform 1.6s cubic-bezier(.2,.7,.1,1),opacity .6s}
+.nextproj:hover img{transform:scale(1);opacity:.75}
+.nextproj div{position:absolute;left:6vw;bottom:9vh}
+.nextproj span{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.nextproj b{display:block;font-family:var(--disp);font-weight:500;font-size:clamp(44px,8vw,130px);letter-spacing:-.04em;line-height:.98;margin-top:14px}
+.sitefoot{position:relative;z-index:30;background:#0A0A0A;color:#F4F2EC;padding:60px 6vw 40px;display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;font-size:13.5px;border-top:1px solid rgba(255,255,255,.1)}
+.sitefoot a{color:inherit}.sitefoot .mono{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;max-width:70ch}

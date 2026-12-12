@@ -4,72 +4,191 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Daniel Du · Measured pictures</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght,SOFT,WONK@9..144,100..900,0..100,0..1&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Daniel Du · See it before it is built</title>
 <style>
-:root{--paper:#EFE9DC;--graphite:#2B2A28;--brick:#B24A30;--gold:#E0A63F;--draft:#14263F;--night:#0D1016;--rule:rgba(43,42,40,.2)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--graphite);font-family:'Instrument Sans',system-ui,sans-serif;font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.2;background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);background-size:40px 40px}
-main{position:relative;max-width:1280px;margin:0 auto;padding:9vh 5vw 12vh}
-.mono{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.07em;text-transform:uppercase}
-.kick{display:flex;gap:14px;align-items:center;color:var(--brick)}.kick::before{content:"";width:40px;height:1px;background:currentColor}
-h1{font-family:'Fraunces',serif;font-weight:330;font-size:clamp(52px,9.5vw,150px);line-height:.98;letter-spacing:-.025em;margin:26px 0 0;font-variation-settings:"SOFT" 70,"WONK" 1,"opsz" 144}
-h1 em{font-style:normal;color:var(--brick);font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;font-weight:280}
-h1 span{display:inline-block;opacity:0;transform:translateY(.5em) rotate(3deg);animation:rise 1s cubic-bezier(.2,.8,.1,1) forwards}
-@keyframes rise{to{opacity:1;transform:none}}
-.lede{font-size:21px;max-width:50ch;margin:30px 0 0;opacity:.85}
-.work{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:9vh}
-@media(max-width:860px){.work{grid-template-columns:1fr}}
-a.card{display:block;color:inherit;text-decoration:none;position:relative}
-.pic{position:relative;overflow:hidden;border-radius:4px;aspect-ratio:16/10;background:#0002}
-
-.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 1.4s cubic-bezier(.2,.7,.1,1)}
-.pic .top{clip-path:circle(0 at 50% 50%);transition:clip-path .5s ease-out}
-.card:hover .pic img{transform:scale(1)}
-.n{position:absolute;left:14px;top:12px;z-index:2;color:#fff;background:#000a;padding:4px 9px;border-radius:2px}
-h2{font-family:'Fraunces',serif;font-weight:360;font-size:clamp(28px,3.2vw,44px);line-height:1.05;letter-spacing:-.02em;margin:18px 0 0;font-variation-settings:"SOFT" 60,"WONK" 1,"opsz" 144}
-.card p{margin:10px 0 0;max-width:46ch;opacity:.8}
-.go{display:inline-block;margin-top:14px;color:var(--brick);border-bottom:1px solid currentColor;padding-bottom:2px}
-.band{display:flex;height:46px;margin-top:11vh}.band i{flex:1;position:relative}.band i::after{content:"";position:absolute;inset:27%;background:var(--c2);transform:rotate(45deg)}
-footer{margin-top:28px;font-size:13px;opacity:.7}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#0A0A0A;color:#F4F2EC;font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.y{color:var(--gold)}
+h1,h2,h3{margin:0;line-height:1}
+/* hero */
+#hero{position:relative;height:100vh;min-height:620px;overflow:hidden}
+#hero .s{position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease}
+#hero .s.on{opacity:1}
+#hero .s img{width:100%;height:100%;object-fit:cover;transform:scale(1.14);transition:transform 9s linear}
+#hero .s.on img{transform:scale(1)}
+#hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45) 0,rgba(0,0,0,0) 30%,rgba(0,0,0,.15) 55%,rgba(0,0,0,.82) 100%)}
+#hero .txt{position:absolute;left:6vw;right:6vw;bottom:9vh;z-index:2}
+#hero h1{font-size:clamp(46px,8.4vw,136px);max-width:13ch}
+#hero h1 span{display:inline-block;opacity:0;transform:translateY(.6em);animation:up 1s cubic-bezier(.2,.8,.1,1) forwards}
+@keyframes up{to{opacity:1;transform:none}}
+#hero p{max-width:44ch;margin:22px 0 0;font-size:19px;opacity:.9}
+#hero .cap{position:absolute;right:6vw;bottom:9vh;z-index:2;text-align:right;opacity:.8}
+#hero .dots{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}
+#hero .dots i{width:26px;height:2px;background:#fff;opacity:.3;transition:opacity .4s}
+#hero .dots i.on{opacity:1;background:var(--gold)}
+/* statement with image cloud */
+#state{position:relative;height:320vh}
+#state .pin{position:sticky;top:0;height:100vh;overflow:hidden;display:grid;place-items:center}
+#state h2{font-size:clamp(34px,5.6vw,88px);text-align:center;max-width:15ch;position:relative;z-index:2;text-shadow:0 2px 40px #000}
+#state h2 span span,#state h2>span:not(.y){opacity:.22;transition:opacity .35s}
+#state h2 span.lit{opacity:1!important}
+#state .c{position:absolute;border-radius:3px;overflow:hidden;will-change:transform;opacity:.9}
+#state .c img{width:100%;height:100%;object-fit:cover}
+/* work */
+#work{position:relative;height:420vh}
+#work .pin{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+#work .head{display:flex;justify-content:space-between;align-items:flex-end;padding:0 6vw 26px}
+#work .head h2{font-size:clamp(30px,3.6vw,54px)}
+#work .track{display:flex;gap:2.4vw;padding-left:6vw;will-change:transform}
+.proj{flex:0 0 min(74vw,1180px);position:relative;display:block;text-decoration:none;color:#fff}
+.proj .pic{position:relative;aspect-ratio:16/8.6;overflow:hidden;border-radius:4px;background:#111}
+.proj .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.4s cubic-bezier(.2,.7,.1,1),opacity .8s;transform:scale(1.05)}
+.proj .pic img.alt{opacity:0}
+.proj:hover .pic img{transform:scale(1)}.proj:hover .pic img.alt{opacity:1}
+.proj .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.78))}
+.proj .t{position:absolute;left:28px;right:28px;bottom:24px;z-index:2;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.proj h3{font-size:clamp(28px,3.6vw,58px)}
+.proj p{margin:8px 0 0;max-width:46ch;opacity:.88;font-size:16px}
+.proj .go{flex:0 0 auto;border:1px solid #fff8;border-radius:99px;padding:11px 20px;transition:background .3s,color .3s,border-color .3s}
+.proj:hover .go{background:var(--gold);color:#111;border-color:var(--gold)}
+.proj .meta{position:absolute;left:28px;top:22px;z-index:2;display:flex;gap:8px}
+.proj .meta span{background:#000a;padding:5px 10px;border-radius:2px}
+/* approach */
+#approach{padding:18vh 6vw 14vh;display:grid;grid-template-columns:1fr 1.15fr;gap:6vw;align-items:start}
+#approach h2{font-size:clamp(34px,4.6vw,72px);max-width:11ch;position:sticky;top:16vh}
+.step{border-top:1px solid rgba(255,255,255,.14);padding:26px 0 30px;display:grid;grid-template-columns:70px 1fr;gap:10px;cursor:default}
+.step:last-child{border-bottom:1px solid rgba(255,255,255,.14)}
+.step .k{color:var(--gold)}
+.step h3{font-size:clamp(24px,2.5vw,38px);transition:color .3s}
+.step p{margin:10px 0 0;max-width:46ch;opacity:.75}
+.step .im{grid-column:2;max-height:0;overflow:hidden;transition:max-height .7s cubic-bezier(.2,.7,.1,1),margin .5s;border-radius:3px}
+.step .im img{width:100%;aspect-ratio:16/8;object-fit:cover}
+.step:hover h3,.step.on h3{color:var(--gold)}
+.step:hover .im,.step.on .im{max-height:420px;margin-top:20px}
+@media(max-width:860px){#approach{grid-template-columns:1fr}#approach h2{position:static}}
+/* film strip */
+#film{padding:4vh 0 14vh}
+#film .row{display:flex;overflow:hidden}
+#film .row div{display:flex;gap:8px;animation:roll 80s linear infinite}
+#film img{height:22vh;max-width:none;border-radius:2px}
+@keyframes roll{to{transform:translateX(-50%)}}
+#film .l{display:flex;justify-content:space-between;align-items:flex-end;padding:0 6vw 24px;gap:20px}
+#film h2{font-size:clamp(30px,3.6vw,54px);max-width:16ch}
+.pillbtn{display:inline-block;border:1px solid #fff8;border-radius:99px;padding:12px 22px;text-decoration:none;transition:all .3s;white-space:nowrap}
+.pillbtn:hover{background:var(--gold);color:#111;border-color:var(--gold)}
+/* about */
+#about{padding:14vh 6vw;display:grid;grid-template-columns:1fr 1.4fr;gap:6vw;border-top:1px solid rgba(255,255,255,.12)}
+#about h2{font-size:clamp(30px,3.8vw,60px);max-width:18ch}
+#about p{font-size:20px;max-width:48ch;margin:0 0 18px;opacity:.86}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);margin-top:40px;border-top:1px solid rgba(255,255,255,.14)}
+.facts div{padding:22px 16px 0 0}.facts b{display:block;font-family:var(--disp);font-weight:500;font-size:clamp(34px,4vw,62px);letter-spacing:-.04em;line-height:1}
+@media(max-width:860px){#about{grid-template-columns:1fr}}
+/* contact */
+#contact{position:relative;min-height:88vh;display:grid;place-items:center;text-align:center;overflow:hidden;padding:12vh 6vw}
+#contact img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.28}
+#contact>div{position:relative}
+#contact h2{font-size:clamp(44px,8vw,128px);max-width:12ch;margin:0 auto}
+#contact .bigpill{display:inline-block;margin-top:38px;background:var(--gold);color:#111;font-weight:600;padding:18px 34px;border-radius:99px;text-decoration:none;font-size:18px}
+footer.home{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:34px 6vw;border-top:1px solid rgba(255,255,255,.12);opacity:.65}
+.rv{opacity:0;transform:translateY(34px);transition:opacity 1s cubic-bezier(.2,.7,.1,1),transform 1s cubic-bezier(.2,.7,.1,1)}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
 </style>
+<link rel="stylesheet" href="shared/site.css">
 </head>
 <body>
-<main>
-  <div class="kick mono">Daniel Du · Selected work · Draft for review</div>
-  <h1 id="h">Pictures of buildings that are <em>measured,</em> not imagined</h1>
-  <p class="lede">The design in the picture is the real design, on the real ground.</p>
-  <div class="work">
-    <a class="card" href="johannesburg/">
-      <div class="pic"><span class="n mono">01 · Johannesburg</span><img src="johannesburg/assets/raw_ext.jpg" alt=""><img class="top" src="johannesburg/assets/final_ext.jpg" alt="Finished aerial of a proposed sports, gym, medical and retail complex"></div>
-      <h2>From a pencil sketch to a drone flight</h2>
-      <p>A client sent me a pencil sketch for an empty corner in Johannesburg.</p>
-      <span class="go mono">Scroll the story →</span>
-    </a>
-    <a class="card" href="military-trail/">
-      <div class="pic"><span class="n mono">02 · Military Trail, Toronto</span><img src="military-trail/assets/m_s_final.jpg" alt="A proposed building set into the real ravine lot"><img class="top" src="military-trail/assets/m_s_tiles.jpg" alt="The lot today"></div>
-      <h2>Three options for one ravine lot</h2>
-      <p>A client had two ideas for a lot. I showed three buildings on it, from the same four camera spots.</p>
-      <span class="go mono">Scroll the story →</span>
-    </a>
-    <a class="card" href="oriole-parkway/">
-      <div class="pic"><span class="n mono">03 · Oriole Parkway, Toronto</span><img src="oriole-parkway/assets/o_l_final.jpg" alt="Proposed building placed in a real street view"><img class="top" src="oriole-parkway/assets/o_l_photo.jpg" alt="The same view today"></div>
-      <h2>Nothing in the picture is guessed</h2>
-      <p>My first pictures drew the building too big. So I measured everything.</p>
-      <span class="go mono">Scroll the story →</span>
-    </a>
+
+<section id="hero">
+  <div class="s on"><img src="johannesburg/assets/final_ext.jpg" alt="Aerial view of a proposed sports, gym, medical and retail complex at golden hour"></div>
+  <div class="s"><img src="oriole-parkway/assets/o_l_final.jpg" alt="A proposed five-unit building set into a real Toronto street"></div>
+  <div class="s"><img src="military-trail/assets/m_s_final.jpg" alt="A proposed apartment building on a wooded ravine lot"></div>
+  <div class="s"><img src="johannesburg/assets/stills/int05_L1_lounge_f.jpg" alt="Interior of a proposed gym lounge"></div>
+  <div class="txt"><h1 id="h1">See it before it is built.</h1><p>Pictures and films of proposed buildings, at their true size, on the real ground, among the real neighbours.</p></div>
+  <div class="cap mono"><span id="hcap">Johannesburg · aerial</span><div class="dots"><i class="on"></i><i></i><i></i><i></i></div></div>
+</section>
+
+<section id="state">
+  <div class="pin">
+    <h2 id="st">AI can draw a handsome building in a minute. <span class="y">I make sure it is the one you designed.</span></h2>
   </div>
-  <div class="band" id="band"></div>
-  <footer class="mono">Imagery and 3D data © Google where shown · Tenants illustrative</footer>
-</main>
+</section>
+
+<section id="work">
+  <div class="pin">
+    <div class="head"><h2>Selected work</h2><span class="mono" style="opacity:.6">Three projects · keep scrolling</span></div>
+    <div class="track">
+      <a class="proj" href="johannesburg/">
+        <div class="pic"><img src="johannesburg/assets/final_ext.jpg" alt="Proposed complex in Johannesburg"><img class="alt" src="johannesburg/assets/sketch.jpg" alt=""></div>
+        <div class="meta mono"><span>01</span><span>Johannesburg</span><span>Film and stills</span></div>
+        <div class="t"><div><h3>From a pencil sketch to a drone flight</h3><p>A client sent me a pencil sketch for an empty corner. They got a 7:46 flight in a single take, plus 21 stills.</p></div><span class="go mono">View project</span></div>
+      </a>
+      <a class="proj" href="military-trail/">
+        <div class="pic"><img src="military-trail/assets/m_s_final.jpg" alt="Proposed building on a ravine lot"><img class="alt" src="military-trail/assets/m_s_tiles.jpg" alt=""></div>
+        <div class="meta mono"><span>02</span><span>Military Trail, Toronto</span><span>Option study</span></div>
+        <div class="t"><div><h3>Three options for one ravine lot</h3><p>Two fourplexes, 33 apartments or 60. Each shown from the same four camera spots, so they can be compared.</p></div><span class="go mono">View project</span></div>
+      </a>
+      <a class="proj" href="oriole-parkway/">
+        <div class="pic"><img src="oriole-parkway/assets/o_l_final.jpg" alt="Proposed building in a real street view"><img class="alt" src="oriole-parkway/assets/o_l_photo.jpg" alt=""></div>
+        <div class="meta mono"><span>03</span><span>Oriole Parkway, Toronto</span><span>Street and aerial views</span></div>
+        <div class="t"><div><h3>Nothing in the picture is guessed</h3><p>My first pictures drew the building too big. So I measured the ground, the camera and the map.</p></div><span class="go mono">View project</span></div>
+      </a>
+      <div style="flex:0 0 6vw"></div>
+    </div>
+  </div>
+</section>
+
+<section id="approach">
+  <h2 class="rv">How a picture gets <span class="y">made honest</span></h2>
+  <div>
+    <div class="step rv on"><span class="k mono">01</span><div><h3>Measure the place</h3><p>The ground, the boundary, the roads and the neighbours come from surveys and maps, not from a guess.</p></div><div class="im"><img src="oriole-parkway/assets/o_lidar_solved.jpg" alt="Survey points lined up over a street photo"></div></div>
+    <div class="step rv"><span class="k mono">02</span><div><h3>Build the design</h3><p>Site plan, floor plans, then a 3D model, so every wall stands where the plan puts it.</p></div><div class="im"><img src="johannesburg/assets/plan3.jpg" alt="Site plan" style="object-fit:contain;background:#f7f5ef"></div></div>
+    <div class="step rv"><span class="k mono">03</span><div><h3>Put it in the real street</h3><p>The model goes into real photos and 3D maps of the site, seen from fixed camera spots.</p></div><div class="im"><img src="military-trail/assets/m_s_bldg.jpg" alt="A model placed in a 3D map of the street"></div></div>
+    <div class="step rv"><span class="k mono">04</span><div><h3>Let AI finish, then check it</h3><p>AI makes the picture look like a photo. Every picture is then checked against the design, and the ones that changed it are thrown out.</p></div><div class="im"><img src="johannesburg/assets/dr_fail2.jpg" alt="A rejected picture with the true outline traced over it"></div></div>
+  </div>
+</section>
+
+<section id="film">
+  <div class="l"><h2 class="rv">Seven minutes forty-six, <span class="y">one take.</span></h2><a class="pillbtn mono rv" href="johannesburg/#flight">Fly the Johannesburg film</a></div>
+  <div class="row"><div id="strip"></div></div>
+</section>
+
+<section id="about">
+  <h2 class="rv">I'm Daniel Du.</h2>
+  <div class="rv">
+    <p>I work in development analytics in Toronto. I study what can be built on a site, and I make pictures of it that hold up when someone checks them.</p>
+    <p>The work here was directed and judged by me, and built with AI tools that I keep on a short leash.</p>
+    <div class="facts"><div><b>3</b><span class="mono">projects</span></div><div><b>37</b><span class="mono">finished stills</span></div><div><b>7:46</b><span class="mono">of film, one take</span></div></div>
+  </div>
+</section>
+
+<section id="contact">
+  <img src="johannesburg/assets/stills/ext07_drone-320_f.jpg" alt="">
+  <div><span class="mono y">Start a project</span><h2 style="margin-top:18px">Have a site in mind?</h2><span class="bigpill">Contact details coming soon</span></div>
+</section>
+
+<footer class="home mono"><span>Daniel Du · Development Analytics · Draft for review</span><span>Imagery and 3D data © Google where shown · Finals finished with an image model · Tenants illustrative</span></footer>
+
+<script src="shared/site.js"></script>
 <script>
-const h=document.getElementById('h');let i=0;(function w(n){[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(t=>{if(!t.trim()){f.append(t);return}const s=document.createElement('span');s.textContent=t;s.style.animationDelay=(i++*.08)+'s';f.append(s)});c.replaceWith(f)}else w(c)})})(h);
-document.querySelectorAll('.pic').forEach(p=>{const t=p.querySelector('.top');p.addEventListener('pointermove',e=>{const r=p.getBoundingClientRect();t.style.transition='none';t.style.clipPath=`circle(${Math.max(110,r.width*.2)}px at ${e.clientX-r.left}px ${e.clientY-r.top}px)`});p.addEventListener('pointerleave',()=>{t.style.transition='';t.style.clipPath='circle(0 at 50% 50%)'});
- if(matchMedia('(hover:none)').matches)t.style.clipPath='inset(0 0 0 50%)'});
-const cols=[['#B24A30','#E0A63F'],['#14263F','#8CC0E8'],['#8566B8','#F5F2EA'],['#E0A63F','#0D1016'],['#2F6B4F','#E0A63F'],['#F5F2EA','#B24A30']];const b=document.getElementById('band');for(let k=0;k<26;k++){const d=document.createElement('i');d.style.background=cols[k%6][0];d.style.setProperty('--c2',cols[k%6][1]);b.append(d)}
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+(()=>{const h=$('#h1');h.innerHTML=h.textContent.split(' ').map((w,i)=>`<span style="animation-delay:${.15+i*.09}s">${w}</span>`).join(' ');
+const s=$$('#hero .s'),d=$$('#hero .dots i'),caps=['Johannesburg · aerial','Oriole Parkway · street view','Military Trail · aerial','Johannesburg · interior'];let i=0;
+setInterval(()=>{s[i].classList.remove('on');d[i].classList.remove('on');i=(i+1)%s.length;s[i].classList.add('on');d[i].classList.add('on');$('#hcap').textContent=caps[i]},5200)})();
+(()=>{const st=$('#st');[...st.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(w=>{if(!w.trim()){f.append(w);return}const e=document.createElement('span');e.textContent=w;f.append(e)});c.replaceWith(f)}else{c.innerHTML=c.textContent.split(' ').map(w=>`<span>${w}</span>`).join(' ')}});
+const words=[...$$('#st > span:not(.y)'),...$$('#st .y span')];
+const pin=$('#state .pin');const imgs=[['johannesburg/assets/sketch.jpg',8,14,17,1.3],['johannesburg/assets/plan3.jpg',74,8,16,.8],['military-trail/assets/opt2.jpg',5,62,19,1],['oriole-parkway/assets/big_outline.jpg',72,60,20,1.5],['johannesburg/assets/stills/int01_gym_floor_f.jpg',40,84,16,.6],['johannesburg/assets/dr_pass.jpg',36,2,15,1.1],['military-trail/assets/m_f06.jpg',86,34,12,.7],['oriole-parkway/assets/o_model.jpg',-3,38,12,1.7]];
+const cs=imgs.map(([src,x,y,w,sp])=>{const d=document.createElement('div');d.className='c';d.style.cssText=`left:${x}%;top:${y}%;width:${w}vw;aspect-ratio:16/10`;d.innerHTML=`<img src="${src}" alt="">`;pin.prepend(d);return[d,sp]});
+const sec=$('#state');
+const f=()=>{const r=sec.getBoundingClientRect(),p=cl(-r.top/(r.height-innerHeight));words.forEach((w,k)=>w.classList.toggle('lit',p>k/words.length*.75+.05));cs.forEach(([d,sp])=>d.style.transform=`translateY(${(0.5-p)*sp*90}vh) scale(${.9+p*.15})`)};addEventListener('scroll',f,{passive:true});f()})();
+(()=>{const sec=$('#work'),tr=$('#work .track');addEventListener('scroll',()=>{const r=sec.getBoundingClientRect(),p=cl(-r.top/(r.height-innerHeight));tr.style.transform=`translateX(${-cl((p-.06)/.88)*(tr.scrollWidth-innerWidth)}px)`},{passive:true})})();
+(()=>{const st=$('#strip');for(let k=0;k<2;k++)for(let i=0;i<156;i+=4){const im=new Image();im.loading='lazy';im.alt='';im.src=`johannesburg/assets/frames/${String(i).padStart(3,'0')}.jpg`;st.append(im)}})();
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.15});$$('.rv').forEach(e=>io.observe(e));
+$$('.step').forEach(s=>s.addEventListener('mouseenter',()=>{$$('.step').forEach(x=>x.classList.remove('on'));s.classList.add('on')}));
 </script>
 </body>
 </html>
