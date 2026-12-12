@@ -41,10 +41,20 @@ function shape(b, parent, attrs = {}) {
 /* ---------- 1 BRIEF ---------- */
 (() => {
   const ps = $$('#papers .paper'), rot = [-5, 6, -2], from = [[-40, 120], [60, 120], [0, 130]];
-  const q = $('#quote'), text = 'As controlled as possible, with little up to AI imagination.';
   scenes.brief = p => {
     ps.forEach((im, i) => { const t = ease(seg(p, i * .26, i * .26 + .24)); im.style.opacity = cl(t * 3); im.style.transform = `translate(${lerp(from[i][0], 0, t)}vw,${lerp(from[i][1], 0, t)}vh) rotate(${lerp(rot[i] * 5, rot[i], t)}deg) scale(${lerp(1.25, 1, t)})`; });
-    q.textContent = text.slice(0, Math.round(seg(p, .8, .96) * text.length));
+  };
+})();
+
+/* ---------- 1b CATCH ---------- */
+(() => {
+  const im = $$('#catch-fr img'), v = $('#catch-v'), q = $('#quote'), text = 'As controlled as possible, with little up to AI imagination.';
+  let cur = -1;
+  scenes.catch = p => {
+    im[0].style.transform = `scale(${1.1 - .1 * seg(p, 0, .5)})`; im[1].style.opacity = ease(seg(p, .48, .54)); im[1].style.transform = `scale(${1.1 - .1 * seg(p, .48, 1)})`;
+    const k = p < .28 ? 0 : p < .5 ? 1 : p < .58 ? 2 : 3;
+    if (k !== cur) { cur = k; v.className = 'verdict' + (k === 1 || k === 3 ? ' on fail' : ''); v.textContent = k === 1 ? 'Invented wall' : k === 3 ? '1.3–1.5× too big' : ''; }
+    q.textContent = text.slice(0, Math.round(seg(p, .78, .94) * text.length));
   };
 })();
 

@@ -196,3 +196,6 @@ footer{padding:60px 5vw 80px calc(5vw + var(--rail));font-size:13px;opacity:.75;
 .steps span.on{opacity:1;border-color:var(--accent);color:var(--accent)}
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:20px}
 .legend span{display:flex;align-items:center;gap:7px}.legend i{width:12px;height:12px;border-radius:2px;display:inline-block}
+
+#catch .q{font-family:var(--disp);font-size:clamp(24px,2.6vw,38px);line-height:1.15;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 60;margin-top:18px;min-height:5em}
+#catch .q::after{content:"";display:inline-block;width:2px;height:1em;background:var(--accent);margin-left:3px;vertical-align:-.12em;animation:blink 1s steps(2) infinite}
