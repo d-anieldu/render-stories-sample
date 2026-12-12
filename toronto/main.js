@@ -25,7 +25,7 @@ const M = D.military, O = D.oriole;
 const levels = []; for (let v = 0; v >= -25; v--) levels.push(v);
 const CONT = contours(M.grid, levels);
 
-/* ---------- HERO: the Military Trail ground draws itself, then the street view opens through it ---------- */
+/* ---------- 1 WANT: the ground draws itself, then the real street opens through it ---------- */
 (() => {
   const svg = $('#hero-svg'); svg.setAttribute('viewBox', '-120 -95 300 170');
   const g = el('g', {}, svg), draws = [];
@@ -43,66 +43,64 @@ const CONT = contours(M.grid, levels);
   };
 })();
 
-/* ---------- 1 LOTS: two plans, drawn from the parcel fabric, LiDAR and OpenStreetMap ---------- */
-(() => {
-  const st = $('#lots-st');
-  const plan = (S, vb, withCont) => {
-    const svg = el('svg', { viewBox: vb.join(' '), style: 'width:100%;height:auto;max-height:78vh' }, st), parts = [];
-    const roads = el('g', { opacity: 0 }, svg); S.roads.forEach(r => el('path', { d: pathXZ(r.p), fill: 'none', stroke: 'currentColor', 'stroke-width': vb[2] / 30, 'stroke-linecap': 'round', opacity: .14 }, roads)); parts.push(['o', roads, 0, .2]);
-    const par = el('g', { opacity: 0 }, svg); S.parcels.forEach(q => el('path', { d: pathXZ(q, 1), fill: 'none', stroke: 'currentColor', 'stroke-width': vb[2] / 900, 'stroke-dasharray': `${vb[2] / 160} ${vb[2] / 240}`, opacity: .55 }, par)); parts.push(['o', par, .1, .3]);
-    if (withCont) CONT.forEach(([lv, d], i) => { const n = el('path', { d, fill: 'none', stroke: 'currentColor', 'stroke-width': lv % 5 === 0 ? .32 : .14, opacity: lv % 5 === 0 ? .7 : .35 }, svg); parts.push(['d', drawable(n), .15 + i / CONT.length * .35, .4 + i / CONT.length * .35]); });
-    const out = el('g', { opacity: 0 }, svg); S.outlines.forEach(o => el('path', { d: pathXZ(o.p, 1), fill: 'currentColor', 'fill-opacity': o.on ? 0 : .12, stroke: 'currentColor', 'stroke-width': vb[2] / 500 }, out)); parts.push(['o', out, .25, .5]);
-    const lot = el('path', { d: pathXZ(S.lot, 1), fill: 'none', stroke: 'var(--accent)', 'stroke-width': vb[2] / 250 }, svg); parts.push(['d', drawable(lot), .5, .8]);
-    const fill = el('path', { d: pathXZ(S.lot, 1), fill: 'var(--accent)', opacity: 0 }, svg); parts.push(['f', fill, .75, .9]);
-    return { svg, set: t => parts.forEach(([k, n, a, b]) => { const v = ease(seg(t, a, b)); if (k === 'd') n(v); else if (k === 'f') n.setAttribute('opacity', .14 * v); else n.setAttribute('opacity', v); }) };
-  };
-  const A = plan(O, [-22, -16, 70, 32], false), B = plan(M, [-28, -50, 190, 100], true);
-  scenes.lots = p => { A.set(seg(p, 0, .4)); B.set(seg(p, .52, .95)); const x = ease(seg(p, .44, .52)); A.svg.style.opacity = 1 - x; B.svg.style.opacity = x; };
-})();
-
-/* ---------- 2 DAY ONE ---------- */
+/* ---------- 2 EYEBALLED: the day-one material lands on the desk ---------- */
 (() => {
   const ps = $$('#papers .paper'), rot = [-5, 6, -2], from = [[-40, 120], [60, 120], [0, 130]];
-  const q = $('#quote'), text = '“Garbage in, garbage out.”';
-  scenes.dayone = p => {
-    ps.forEach((im, i) => { const t = ease(seg(p, i * .22, i * .22 + .22)); im.style.opacity = cl(t * 3); im.style.transform = `translate(${lerp(from[i][0], 0, t)}vw,${lerp(from[i][1], 0, t)}vh) rotate(${lerp(rot[i] * 5, rot[i], t)}deg) scale(${lerp(1.25, 1, t)})`; });
-    q.textContent = text.slice(0, Math.round(seg(p, .74, .92) * text.length));
-  };
+  scenes.dayone = p => ps.forEach((im, i) => { const t = ease(seg(p, i * .2, i * .2 + .25)); im.style.opacity = cl(t * 3); im.style.transform = `translate(${lerp(from[i][0], 0, t)}vw,${lerp(from[i][1], 0, t)}vh) rotate(${lerp(rot[i] * 5, rot[i], t)}deg) scale(${lerp(1.25, 1, t)})`; });
 })();
 
-/* ---------- 3 SLOPE: ground sections from the LiDAR lot profile ---------- */
+/* ---------- 3 WRONG: each day-one picture gets its verdict ---------- */
+(() => { const r = $$('#wrong .rej'); scenes.wrong = p => r.forEach((x, i) => { x.classList.toggle('show', p > .02 + i * .04); x.classList.toggle('hit', p > .18 + i * .1); }); })();
+
+/* ---------- ground sections from the LiDAR lot profile ---------- */
+function section(host, S, xr, yr, ex, kind, before) {
+  const W = 1000, sx = W / (xr[1] - xr[0]), sy = sx * ex, H = (yr[1] - yr[0]) * sy, X = x => (x - xr[0]) * sx, Y = y => (yr[1] - y) * sy;
+  const svg = el('svg', { viewBox: `-60 -40 ${W + 120} ${H + 90}` }); host.insertBefore(svg, before || null);
+  const parts = [], counters = [], pr = S.profile;
+  const ax = el('g', { opacity: .6 }, svg), step = kind === 'o' ? .5 : 5, xs = kind === 'o' ? 5 : 20;
+  for (let v = Math.ceil(yr[0] / step) * step; v <= yr[1] + 1e-6; v += step) { el('line', { x1: 0, x2: W, y1: Y(v), y2: Y(v), stroke: 'currentColor', 'stroke-opacity': .18 }, ax); el('text', { x: -8, y: Y(v) + 3, 'text-anchor': 'end' }, ax).textContent = (v > 0 ? '+' : '') + (+v.toFixed(1)) + ' m'; }
+  for (let x = Math.ceil(xr[0] / xs) * xs; x <= xr[1]; x += xs) el('text', { x: X(x), y: H + 22, 'text-anchor': 'middle' }, ax).textContent = x + ' m';
+  const pd = 'M' + pr.x.map((x, k) => X(x).toFixed(1) + ' ' + Y(pr.y[k]).toFixed(1)).join('L');
+  const lab = el('text', { x: 0, y: -18, class: 'lbl' }, svg); lab.textContent = (kind === 'o' ? 'Oriole Parkway' : 'Military Trail') + ' · ground along the lot · vertical ×' + ex;
+  const area = el('path', { d: pd + `L${X(pr.x.at(-1))} ${H}L${X(pr.x[0])} ${H}Z`, fill: 'currentColor', opacity: 0 }, svg);
+  const line = el('path', { d: pd, fill: 'none', stroke: 'currentColor', 'stroke-width': 2.2 }, svg), dl = drawable(line);
+  if (kind === 'o') { // the guess first, then the laser
+    const x1 = pr.x.at(-1) + .5, tl = el('line', { x1: X(0), y1: Y(0), x2: X(x1), y2: Y(S.tileSlope * x1), stroke: 'var(--fail)', 'stroke-width': 2.4, 'stroke-dasharray': '8 6' }, svg);
+    const cid = 'cg' + Math.random().toString(36).slice(2), cr = el('rect', { x: X(0) - 4, y: -40, height: H + 80, width: 0 }, el('clipPath', { id: cid }, el('defs', {}, svg)));
+    tl.setAttribute('clip-path', `url(#${cid})`); parts.push(['w', [cr, X(x1) - X(0) + 12], 0, .3]); // the dashed guess wipes in from the left
+    const tt = el('text', { x: X(2), y: Y(S.tileSlope * 2) - 14, style: 'fill:var(--fail)', opacity: 0 }, svg); tt.textContent = 'the guess: read off Google\'s 3D'; parts.push(['o', tt, .2, .3]);
+    parts.push(['d', dl, .4, .7]); parts.push(['f', area, .55, .75, .07]);
+    const ll = el('text', { x: X(9), y: Y(pr.y[4]) + 22, opacity: 0 }, svg); ll.textContent = 'measured: laser ground'; parts.push(['o', ll, .6, .7]);
+    const gap = el('path', { d: 'M' + pr.x.map(x => X(x) + ' ' + Y(S.tileSlope * x)).join('L') + 'L' + pr.x.slice().reverse().map((x, k) => X(x) + ' ' + Y(pr.y[pr.x.length - 1 - k])).join('L') + 'Z', fill: 'var(--fail)', opacity: 0 }, svg); parts.push(['f', gap, .72, .85, .18]);
+    const big = el('text', { x: X(33.6) + 10, y: Y(.7), class: 'bigt', opacity: 0 }, svg); parts.push(['o', big, .68, .72]); counters.push([big, 1.87, .68, .76, 2, '', ' m']);
+  } else {
+    parts.push(['d', dl, 0, .45]); parts.push(['f', area, .2, .5, .07]);
+    const wall = el('rect', { x: X(95), y: 0, width: X(139) - X(95), height: H, fill: 'var(--accent)', opacity: 0 }, svg); parts.push(['f', wall, .5, .62, .12]);
+    const bt = el('text', { x: X(96), y: H - 8, class: 'lbl', opacity: 0 }, svg); bt.textContent = 'ravine wall'; parts.push(['o', bt, .52, .6]);
+    const b2 = el('text', { x: X(4), y: Y(-8), class: 'bigt', opacity: 0 }, svg); parts.push(['o', b2, .55, .65]); counters.push([b2, -pr.y.at(-1), .55, .8, 1, '−', ' m front to rear']);
+  }
+  return { svg, set: t => { parts.forEach(([k, n, a, b, o]) => { const v = ease(seg(t, a, b)); if (k === 'd') n(v); else if (k === 'f') n.setAttribute('opacity', o * v); else if (k === 'w') n[0].setAttribute('width', n[1] * v); else n.setAttribute('opacity', v); }); counters.forEach(([n, to, a, b, f, s, u]) => n.textContent = s + (to * ease(seg(t, a, b))).toFixed(f) + u); } };
+}
+
+/* ---------- 4 MEASURED: the ground ---------- */
+(() => { const A = section($('#slope-st'), O, [-2, 37], [-1, 1.5], 10, 'o'); scenes.slope = p => A.set(seg(p, .18, 1)); })();
+
+/* ---------- 5 HARDER: the ravine, then the trees ---------- */
 (() => {
-  const st = $('#slope-st'), W = 1000;
-  const section = (S, xr, yr, ex, kind) => {
-    const sx = W / (xr[1] - xr[0]), sy = sx * ex, H = (yr[1] - yr[0]) * sy, X = x => (x - xr[0]) * sx, Y = y => (yr[1] - y) * sy;
-    const svg = el('svg', { viewBox: `-60 -40 ${W + 120} ${H + 90}` }, st), parts = [], pr = S.profile;
-    const ax = el('g', { opacity: .6 }, svg), step = kind === 'o' ? .5 : 5;
-    for (let v = Math.ceil(yr[0] / step) * step; v <= yr[1] + 1e-6; v += step) { el('line', { x1: 0, x2: W, y1: Y(v), y2: Y(v), stroke: 'currentColor', 'stroke-opacity': .18 }, ax); el('text', { x: -8, y: Y(v) + 3, 'text-anchor': 'end' }, ax).textContent = (v > 0 ? '+' : '') + (+v.toFixed(1)) + ' m'; }
-    for (let x = Math.ceil(xr[0] / (kind === 'o' ? 5 : 20)) * (kind === 'o' ? 5 : 20); x <= xr[1]; x += kind === 'o' ? 5 : 20) el('text', { x: X(x), y: H + 22, 'text-anchor': 'middle' }, ax).textContent = x + ' m';
-    const pd = 'M' + pr.x.map((x, k) => X(x).toFixed(1) + ' ' + Y(pr.y[k]).toFixed(1)).join('L');
-    const area = el('path', { d: pd + `L${X(pr.x.at(-1))} ${H}L${X(pr.x[0])} ${H}Z`, fill: 'currentColor', opacity: 0 }, svg); parts.push(['f', area, .1, .3, .07]);
-    const line = el('path', { d: pd, fill: 'none', stroke: 'currentColor', 'stroke-width': 2.2 }, svg); parts.push(['d', drawable(line), 0, .35]);
-    const lab = el('text', { x: 0, y: -18, class: 'lbl' }, svg); lab.textContent = (kind === 'o' ? 'Oriole Parkway' : 'Military Trail') + ' · laser ground along the lot · vertical ×' + ex;
-    let counters = [];
-    if (kind === 'o') {
-      const x1 = pr.x.at(-1) + .5, tl = el('line', { x1: X(0), y1: Y(0), x2: X(x1), y2: Y(S.tileSlope * x1), stroke: 'var(--fail)', 'stroke-width': 2.2, 'stroke-dasharray': '8 6', opacity: 0 }, svg); parts.push(['o', tl, .35, .45]);
-      const tt = el('text', { x: X(4), y: Y(S.tileSlope * 4) - 14, fill: 'var(--fail)', style: 'fill:var(--fail)', opacity: 0 }, svg); tt.textContent = 'slope read off the 3D mesh'; parts.push(['o', tt, .4, .5]);
-      const gap = el('path', { d: 'M' + pr.x.map(x => X(x) + ' ' + Y(S.tileSlope * x)).join('L') + 'L' + pr.x.slice().reverse().map((x, k) => X(x) + ' ' + Y(pr.y[pr.x.length - 1 - k])).join('L') + 'Z', fill: 'var(--fail)', opacity: 0 }, svg); parts.push(['f', gap, .5, .7, .2]);
-      const big = el('text', { x: X(33.6) + 10, y: Y(.7), class: 'bigt', opacity: 0 }, svg); parts.push(['o', big, .55, .65]); counters.push([big, 1.87, .5, .65, 2, '', ' m']);
-    } else {
-      const wall = el('rect', { x: X(95), y: 0, width: X(139) - X(95), height: H, fill: 'var(--accent)', opacity: 0 }, svg); parts.push(['f', wall, .4, .5, .1]);
-      const bt = el('text', { x: X(96), y: H - 8, class: 'lbl', opacity: 0 }, svg); bt.textContent = 'valley wall'; parts.push(['o', bt, .42, .5]);
-      const y95 = pr.y[pr.x.indexOf(95)], y139 = pr.y[pr.x.indexOf(139)];
-      const b1 = el('text', { x: X(101), y: Y(-1.5), class: 'bigt', opacity: 0 }, svg); parts.push(['o', b1, .45, .55]); counters.push([b1, y95 - y139, .42, .55, 1, '−', ' m']);
-      const b2 = el('text', { x: X(4), y: Y(-8), class: 'bigt', opacity: 0 }, svg); parts.push(['o', b2, .5, .58]); counters.push([b2, -pr.y.at(-1), .5, .62, 1, '−', ' m front to rear']);
-    }
-    return { svg, set: t => { parts.forEach(([k, n, a, b, o]) => { const v = ease(seg(t, a, b)); if (k === 'd') n(v); else if (k === 'f') n.setAttribute('opacity', o * v); else n.setAttribute('opacity', v); }); counters.forEach(([n, to, a, b, f, s, u]) => n.textContent = s + (to * ease(seg(t, a, b))).toFixed(f) + u); } };
-  };
-  const A = section(O, [-2, 37], [-1, 1.5], 10, 'o'), B = section(M, [-2, 156], [-21, 1], 2.5, 'm');
-  scenes.slope = p => { A.set(seg(p, 0, .46)); B.set(seg(p, .52, 1)); const x = ease(seg(p, .47, .52)); A.svg.style.opacity = 1 - x; B.svg.style.opacity = x; };
+  const st = $('#harder-st'), veg = $('#veg-fr'), B = section(st, M, [-2, 156], [-21, 1], 2.5, 'm', veg), m = $('.m', veg), pct = $('#vegpct'), stamp = $('#vegstamp');
+  scenes.harder = p => { B.set(seg(p, 0, .34)); const x = ease(seg(p, .36, .42)); B.svg.style.opacity = 1 - x; veg.style.opacity = x;
+    const t = ease(seg(p, .44, .68)); m.style.clipPath = `inset(${100 - t * 100}% 0 0 0)`; pct.textContent = Math.round(97 * t) + '%'; stamp.classList.toggle('on', p > .72); };
 })();
 
-/* ---------- 4 CAMERA: 14 laser-measured points pull the camera into place ---------- */
+/* ---------- 6 EVEN THEN: every gate passes, then the second look ---------- */
+(() => {
+  const G = [['Camera, 12 measured points', '22.2 px', '≈ 28 px'], ['Blind second picks', '0.03 m', '0.15 m'], ['Height on laser ground', '11.92 m', '12.0 m'], ['Drift: shift', '0.56 %', '2.5 %'], ['Drift: scale', '0.64 %', '3.5 %']];
+  const host = $('#gates'), rows = G.map(g => { const r = document.createElement('div'); r.className = 'g'; r.innerHTML = `<span>${g[0]}</span><span class="v">${g[1]}</span><span>${g[2]}</span><span class="p">PASS</span>`; host.append(r); return r; });
+  const prov = $('#prov-fr'), stamp = $('#provstamp');
+  scenes.eventhen = p => { rows.forEach((r, i) => r.classList.toggle('on', p > .04 + i * .07)); const x = ease(seg(p, .48, .55)); host.style.opacity = 1 - x; prov.style.opacity = x; stamp.classList.toggle('on', p > .66); $('img', prov).style.transform = `scale(${1.08 - .08 * seg(p, .5, 1)})`; };
+})();
+
+/* ---------- 4 MEASURED: the camera ---------- */
 (() => {
   const S = O.solve, fr = $('#solve-fr'), svg = $('svg', fr), g = el('g', {}, svg), rows = [];
   S.pts.forEach(q => { const l = el('line', { class: 'res' }, g), c = el('circle', { class: 'rp', r: 9 }, g), k = el('circle', { class: 'pick', cx: q.uv[0], cy: q.uv[1], r: 16, opacity: 0 }, g); rows.push([q, l, c, k]); });
@@ -123,57 +121,21 @@ const CONT = contours(M.grid, levels);
   };
 })();
 
-/* ---------- 5 DATUM: the roof outlines slide 1.25 m onto the tile roofs ---------- */
+/* ---------- 4 MEASURED: the map. Roof outlines slide onto the tile roofs ---------- */
 (() => {
   const svg = $('#datum-fr svg'), s = 30.85, cx = 15.02, P = q => [800 + q[1] * s - 200, 800 - (q[0] - cx) * s - 200];
   const g = el('g', {}, svg); O.outlines.forEach(o => el('path', { class: 'ol', d: 'M' + o.p.map(q => P(q).map(v => v.toFixed(1)).join(' ')).join('L') + 'Z' }, g));
   el('path', { class: 'lot', d: 'M' + O.lot.map(q => P(q).join(' ')).join('L') + 'Z' }, g);
-  const dx = O.shift[1] * s, dy = -O.shift[0] * s, mag = Math.hypot(O.shift[0], O.shift[1]), n = $('#dnum');
-  scenes.datum = p => { const k = 1 - ease(seg(p, .2, .55)); g.setAttribute('transform', `translate(${(dx * k).toFixed(2)} ${(dy * k).toFixed(2)})`); n.textContent = (mag * k).toFixed(2) + ' m'; };
+  const dx = O.shift[1] * s, dy = -O.shift[0] * s;
+  scenes.datum = p => { const k = 1 - ease(seg(p, .4, .7)); g.setAttribute('transform', `translate(${(dx * k).toFixed(2)} ${(dy * k).toFixed(2)})`); };
 })();
 
-/* ---------- 6 SHOT: street views scored, then the trees win at Military Trail ---------- */
-(() => {
-  const host = $('#bars'), mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const rows = O.shots.map(s => { const r = document.createElement('div'); r.className = 'row'; const [y, m] = s.date.split('-'); r.innerHTML = `<span>${mo[+m - 1]} ${y}</span><i><b></b><u></u></i><span>${s.score.toFixed(1)}</span>`; host.insertBefore(r, $('.key', host)); return [r, s]; });
-  const veg = $('#veg-fr'), m = $('.m', veg), pct = $('#vegpct'), stamp = $('#vegstamp');
-  scenes.shot = p => {
-    rows.forEach(([r, s], i) => { const t = ease(seg(p, .04 + i * .04, .24 + i * .04)); $('b', r).style.width = s.score * t + '%'; $('u', r).style.width = s.leaf * 100 * ease(seg(p, .14 + i * .04, .34 + i * .04)) + '%'; });
-    const x = ease(seg(p, .45, .5)); host.style.opacity = 1 - x; veg.style.opacity = x;
-    const t = ease(seg(p, .52, .78)); m.style.clipPath = `inset(${100 - t * 100}% 0 0 0)`; pct.textContent = Math.round(97 * t) + '%'; stamp.classList.toggle('on', p > .8);
-  };
-})();
-
-/* ---------- 7 CHECKS: every gate ticks in, then the look review ---------- */
-(() => {
-  const G = [['Camera solve, 12 points', '22.2 px', '≈ 28 px', 'PASS'], ['Blind second picks', '0.03 m', '0.15 m', 'PASS'], ['Map shift, computed vs measured', '7 cm', '0.1 m', 'PASS'],
-    ['Height on laser ground', '11.92 m', '12.0 m', 'PASS'], ['Drift: shift', '0.56 %', '2.5 %', 'PASS'], ['Drift: scale', '0.64 %', '3.5 %', 'PASS'], ['Drift: edges', '1.70 %', '2.0 %', 'PASS'],
-    ['Look review', 'front yard invented', 'by eye', 'NOTE'], ['Look review', 'stone wall removed', 'by eye', 'NOTE']];
-  const host = $('#gates'), rows = G.map(g => { const r = document.createElement('div'); r.className = 'g' + (g[3] === 'NOTE' ? ' bad' : ''); r.innerHTML = `<span>${g[0]}</span><span class="v">${g[1]}</span><span>${g[2]}</span><span class="p">${g[3]}</span>`; host.append(r); return r; });
-  scenes.checks = p => rows.forEach((r, i) => r.classList.toggle('on', p > (i < 7 ? .04 + i * .07 : .66 + (i - 7) * .1)));
-})();
-
-/* ---------- 8 INTO THE SCAN ---------- */
+/* ---------- 7 PAYOFF: into the scan ---------- */
 (() => { const im = $$('#into-fr img'); scenes.into = p => { im[1].style.opacity = ease(seg(p, .2, .3)); im[2].style.opacity = ease(seg(p, .45, .55)); im[3].style.opacity = ease(seg(p, .7, .8)); im.forEach((n, i) => n.style.transform = `scale(${1.06 - .06 * seg(p, i * .25, i * .25 + .3)})`); }; })();
 
-/* ---------- 9 LAYERS: the street composite fans apart, then closes on the finished view ---------- */
-(() => {
-  const L = $$('#fan .ly');
-  scenes.layers = p => { const a = ease(seg(p, .06, .4)) * (1 - ease(seg(p, .68, .9)));
-    L.forEach((l, i) => { l.style.zIndex = i; l.style.transform = `translate3d(${(i - 1.5) * 6 * a}%,${(1.5 - i) * 16 * a}%,${i * 40 * a}px) rotateX(${50 * a}deg) rotateZ(${-22 * a}deg)`; }); };
-})();
-
-/* ---------- 10 REJECTS ---------- */
-(() => { const r = $$('#rejs .rej'); scenes.rejects = p => r.forEach((x, i) => { x.classList.toggle('show', p > .03 + i * .04); x.classList.toggle('hit', p > .26 + i * .07); }); })();
-
-/* ---------- 11 BEFORE / AFTER: a wipe driven by scroll, two sites ---------- */
-(() => {
-  const fr = $('#ba-fr'), base = $(':scope > img', fr), top = $('.lay img', fr), lay = $('.lay', fr), bar = $('.barx', fr), l = $('#ba-l'), r = $('#ba-r');
-  const sets = [['o_l_photo', 'o_l_final', 'Today', 'Proposed'], ['m_r_bldg', 'm_r_final', 'Model in the scan · © Google', 'Finished']]; let cur = -1;
-  sets.forEach(s => s.slice(0, 2).forEach(n => { new Image().src = `assets/${n}.jpg`; }));
-  scenes.ba = p => { const k = p < .5 ? 0 : 1; if (k !== cur) { cur = k; base.src = `assets/${sets[k][0]}.jpg`; top.src = `assets/${sets[k][1]}.jpg`; l.textContent = sets[k][2]; r.textContent = sets[k][3]; }
-    const w = ease(k ? seg(p, .56, .92) : seg(p, .06, .42)); lay.style.clipPath = `inset(0 ${100 - w * 100}% 0 0)`; bar.style.left = w * 100 + '%'; bar.style.opacity = w > 0 && w < 1 ? 1 : 0; };
-})();
+/* ---------- 7 PAYOFF: the street, today and with the building ---------- */
+(() => { const fr = $('#ba-fr'), lay = $('.lay', fr), bar = $('.barx', fr);
+  scenes.ba = p => { const w = ease(seg(p, .38, .78)); lay.style.clipPath = `inset(0 ${100 - w * 100}% 0 0)`; bar.style.left = w * 100 + '%'; bar.style.opacity = w > 0 && w < 1 ? 1 : 0; }; })();
 
 /* ---------- 12 FINISHED: gallery with a filter ---------- */
 (() => {
@@ -185,11 +147,8 @@ const CONT = contours(M.grid, levels);
   $$('#filt button').forEach(b => b.onclick = () => { $$('#filt button').forEach(x => x.classList.toggle('on', x === b)); F.forEach(f => { const on = b.dataset.f === 'all' || f.dataset.k === b.dataset.f; f.classList.toggle('out', !on); if (on) f.classList.add('in'); }); });
 })();
 
-/* ---------- 13 COST: one square per image-model generation ---------- */
-(() => {
-  const rows = $$('#costrows .row').map(r => { const i = $('i', r), n = +i.dataset.n, k = +i.dataset.k, sq = []; for (let q = 0; q < n; q++) { const b = document.createElement('b'); if (q >= n - k) b.className = 'k'; i.append(b); sq.push(b); } return [sq, $('.c', r)]; });
-  scenes.cost = p => rows.forEach(([sq, c], ri) => { const t = seg(p, .05 + ri * .2, .35 + ri * .2); sq.forEach((b, q) => b.classList.toggle('on', t > q / sq.length)); const v = +c.dataset.c * ease(t); c.innerHTML = `${(Math.round(v * 100) / 100)} cr<br><small style="font-size:12px;opacity:.6">≈ US$${(+c.dataset.u * ease(t)).toFixed(2)}</small>`; });
-})();
+/* ---------- 8 CLOSE: day one beside day two ---------- */
+(() => { const f = $$('#close .pair .frame'); scenes.close = p => f.forEach((x, i) => { const t = ease(seg(p, i ? .3 : 0, i ? .4 : .12)); x.style.opacity = t; x.style.transform = `translateY(${(1 - t) * 40}px)`; }); })();
 
 /* ---------- chrome: bands, rail, reveals (shared) ---------- */
 const cols = [['#B24A30', '#E0A63F'], ['#14263F', '#8CC0E8'], ['#8566B8', '#F5F2EA'], ['#E0A63F', '#0D1016'], ['#2F6B4F', '#E0A63F'], ['#F5F2EA', '#B24A30']];
