@@ -199,3 +199,10 @@ footer{padding:60px 5vw 80px calc(5vw + var(--rail));font-size:13px;opacity:.75;
 
 #catch .q{font-family:var(--disp);font-size:clamp(24px,2.6vw,38px);line-height:1.15;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 60;margin-top:18px;min-height:5em}
 #catch .q::after{content:"";display:inline-block;width:2px;height:1em;background:var(--accent);margin-left:3px;vertical-align:-.12em;animation:blink 1s steps(2) infinite}
+
+.copy h2,#areas .panel.intro h2,#render h2{font-size:clamp(28px,3vw,46px);line-height:1.08}
+.copy p,#areas .panel.intro p,#render p{font-size:clamp(17px,1.5vw,21px);max-width:34ch;opacity:.86}
+#attempts .txt h2{font-size:clamp(30px,3.6vw,54px)}
+
+#attempts .slide img{filter:brightness(.38)}
+#attempts .txt{max-width:560px}

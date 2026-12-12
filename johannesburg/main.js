@@ -1,6 +1,6 @@
 /* Scroll engine: every .scene is a tall section with a sticky .pin. Each frame we compute its
    progress p (0..1) and hand it to the scene's update function. */
-const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const $ = (s, r = document) => r ? r.querySelector(s) : null, $$ = (s, r = document) => r ? [...r.querySelectorAll(s)] : [];
 const D = window.JHB, NS = 'http://www.w3.org/2000/svg';
 const el = (n, a = {}, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p && p.appendChild(e); return e; };
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -48,14 +48,14 @@ function shape(b, parent, attrs = {}) {
 
 /* ---------- 1b CATCH ---------- */
 (() => {
-  const im = $$('#catch-fr img'), v = $('#catch-v'), q = $('#quote'), text = 'As controlled as possible, with little up to AI imagination.';
-  let cur = -1;
-  scenes.catch = p => {
-    im[0].style.transform = `scale(${1.1 - .1 * seg(p, 0, .5)})`; im[1].style.opacity = ease(seg(p, .48, .54)); im[1].style.transform = `scale(${1.1 - .1 * seg(p, .48, 1)})`;
-    const k = p < .28 ? 0 : p < .5 ? 1 : p < .58 ? 2 : 3;
-    if (k !== cur) { cur = k; v.className = 'verdict' + (k === 1 || k === 3 ? ' on fail' : ''); v.textContent = k === 1 ? 'Invented wall' : k === 3 ? '1.3–1.5× too big' : ''; }
-    q.textContent = text.slice(0, Math.round(seg(p, .78, .94) * text.length));
-  };
+  const im = $('#catch-fr img'), v = $('#catch-v'); let on = null;
+  scenes.catch = p => { im.style.transform = `scale(${1.12 - .12 * seg(p, 0, 1)})`; const k = p > .45; if (k !== on) { on = k; v.className = 'verdict' + (k ? ' on fail' : ''); v.textContent = k ? 'Not the design: gym replaced' : ''; } };
+})();
+
+/* ---------- 12 TURN ---------- */
+(() => {
+  const im = $$('#turn-fr img'), tag = $('#turn-tag');
+  scenes.turn = p => { const t = ease(seg(p, .4, .6)); im[1].style.opacity = t; im.forEach((n, i) => n.style.transform = `scale(${1.08 - .08 * seg(p, i * .45, i * .45 + .55)})`); tag.textContent = t > .5 ? 'Same model, made real' : 'Plain render, before'; };
 })();
 
 /* ---------- 2 SITE ---------- */
@@ -123,7 +123,7 @@ function shape(b, parent, attrs = {}) {
 
 /* ---------- 5 MODEL ---------- */
 (() => {
-  const im = $$('#model-fr img'), tag = $('#model-tag'), names = ['Forma massing', 'First model, 7 December', 'First model, patio'];
+  const im = $$('#model-fr img'), tag = $('#model-tag'), names = ['Site plan', '3D model', '3D model, at eye level'];
   scenes.model = p => { const a = ease(seg(p, .28, .38)), b = ease(seg(p, .61, .71)); im[1].style.opacity = a; im[2].style.opacity = b; im.forEach((n, i) => n.style.transform = `scale(${1.08 - .08 * seg(p, i * .33, i * .33 + .4)})`); tag.textContent = names[b > .5 ? 2 : a > .5 ? 1 : 0]; };
 })();
 
@@ -168,62 +168,6 @@ function shape(b, parent, attrs = {}) {
   scenes.areas = p => { const max = tr.scrollWidth - innerWidth + innerWidth * .05; tr.style.transform = `translateX(${-seg(p, .14, .96) * max}px)`; };
 })();
 
-/* ---------- 7a TRACE ---------- */
-(() => {
-  const fr = $('#trace-fr'), lay = $('.lay', fr), im = $$(':scope > img', fr), scan = $('.scan', fr), v = $('#trace-v'), r = $('#trace-r');
-  const rows = [null,
-    ['drone-020', [['shift', '0.0%'], ['scale', '+0.1%'], ['height', '+0.2%'], ['edge', '0.7%']], 'PASS', ''],
-    ['plaza-010', [['shift', '1.6%'], ['scale', '+2.6%'], ['height', '+8.7%'], ['roof line', '+4.0%']], 'FAIL', 'height +8.7% against the model (limit ±6.0%)'],
-    ['drone-200', [['shift', '12.4%'], ['confidence', '0.09'], ['roof line', '−14.9%'], ['edge', '3.9%']], 'FAIL', 'building not found; shifted 12.4% of building size (limit 8.0%)']];
-  let cur = -1;
-  scenes.trace = p => {
-    const w = ease(seg(p, .22, .36)); lay.style.clipPath = `inset(0 ${100 - w * 100}% 0 0)`; scan.style.left = w * 100 + '%'; scan.style.opacity = w > 0 && w < 1 ? 1 : 0;
-    im[1].style.opacity = seg(p, .48, .53); im[2].style.opacity = seg(p, .74, .79);
-    const k = p < .36 ? 0 : p < .5 ? 1 : p < .76 ? 2 : 3;
-    if (k !== cur) { cur = k; const d = rows[k]; v.className = 'verdict' + (d ? ' on ' + d[2].toLowerCase() : ''); v.textContent = d ? d[2] : ''; r.innerHTML = d ? `<b>${d[0]}</b>` + d[1].map(x => `<span>${x[0]} <i>${x[1]}</i></span>`).join('') + (d[3] ? `<em>${d[3]}</em>` : '') : '<span>magenta = the model · cyan = best fit found in the image</span>'; }
-  };
-})();
-
-/* ---------- 8b REBUILD ---------- */
-(() => {
-  const im = $$('#rb-fr img'), tag = $('#rb-tag'), st = $$('#rb-steps span'), names = ['Model', 'AI video edit', 'Mask, one colour per surface', 'Rebuilt: model pixels, AI light'];
-  scenes.rebuild = p => {
-    const a = ease(seg(p, .16, .22)), b = ease(seg(p, .36, .42)), c = ease(seg(p, .56, .62));
-    im[1].style.opacity = a; im[2].style.opacity = b * (1 - c) * .72; im[3].style.opacity = c;
-    const pulse = p > .78 ? .5 + .5 * Math.sin(p * 90) : 0; im[2].style.opacity = Math.max(+im[2].style.opacity, pulse * .35);
-    const k = c > .5 ? 3 : b > .5 ? 2 : a > .5 ? 1 : 0; tag.textContent = names[k]; st.forEach((s, i) => s.classList.toggle('on', i <= (p > .78 ? 4 : k)));
-  };
-})();
-
-/* ---------- 12c NEIGHBOURS ---------- */
-(() => {
-  const svg = el('svg', { viewBox: '-470 -470 940 940' }, $('#nbsvg'));
-  const col = { mall: '#B24A30', fcblock: '#B24A30', fcshed: '#B24A30', office: '#8CC0E8', retail: '#E0A63F', unit: '#9A8B4F', townhouse: '#C77B5A', house: '#8566B8', kiosk: '#7d8590' };
-  const lab = { mall: 'Mall', office: 'Offices', retail: 'Shops', unit: 'Units', townhouse: 'Townhouses', house: 'Houses', kiosk: 'Small structures' };
-  D.roads.forEach(r => el('path', { d: poly(r.p), class: 's', 'stroke-width': r.v === 'secondary' ? 3 : 1, opacity: .18 }, svg));
-  el('path', { d: poly(D.site) + 'Z', fill: 'none', stroke: 'var(--gold)', 'stroke-width': 2.5, 'stroke-dasharray': '8 5' }, svg);
-  const items = D.nb.map(b => {
-    let A = 0, cx = 0, cy = 0; const f = b.fp; for (let i = 0; i < f.length; i++) { const p = f[i], q = f[(i + 1) % f.length], c = p[0] * q[1] - q[0] * p[1]; A += c; cx += (p[0] + q[0]) * c; cy += (p[1] + q[1]) * c; } A /= 2; cx /= 6 * A; cy /= 6 * A;
-    return { b, cx, cy, A: Math.abs(A), d: Math.hypot(cx + 38, cy + 22) };
-  }).sort((a, b) => a.d - b.d);
-  items.forEach(o => {
-    o.n = el('path', { d: poly(o.b.fp) + 'Z', fill: col[o.b.t] || '#888', 'fill-opacity': 0, stroke: 'currentColor', 'stroke-width': 1, opacity: 0 }, svg);
-    const fs = cl(Math.sqrt(o.A) * .32, 5.5, 22); o.t = el('text', { x: o.cx, y: -o.cy + fs * .35, 'text-anchor': 'middle', 'font-size': fs, fill: 'currentColor', opacity: 0 }, svg); o.t.textContent = o.b.id;
-  });
-  $('#nb-n').textContent = D.nb.length;
-  const cnt = {}; D.nb.forEach(b => { const k = b.t.startsWith('fc') ? 'mall' : b.t; cnt[k] = (cnt[k] || 0) + 1; });
-  $('#nb-leg').innerHTML = Object.keys(lab).map(k => `<span><i style="background:${col[k]}"></i>${lab[k]} ${cnt[k] || 0}</span>`).join('');
-  const wrap = $('#nbsvg'), img = $('#nb-img'), labs = $('#nb-labs'), li = $$('#nb-labs img'), N = items.length;
-  scenes.nbmap = p => {
-    li[1].style.opacity = ease(seg(p, .1, .14)); li[2].style.opacity = ease(seg(p, .21, .25));
-    li.forEach((n, i) => n.style.transform = `scale(${1.1 - .1 * seg(p, i * .11, i * .11 + .14)})`);
-    const m = ease(seg(p, .32, .38)); labs.style.opacity = 1 - m;
-    const a = seg(p, .3, .44), c = seg(p, .42, .58);
-    items.forEach((o, i) => { const t = seg(a, i / N * .8, i / N * .8 + .2); o.n.setAttribute('opacity', t); o.t.setAttribute('opacity', t * (1 - .55 * seg(p, .46, .58))); o.n.setAttribute('fill-opacity', .85 * seg(c, i / N * .7, i / N * .7 + .3)); });
-    const x = ease(seg(p, .62, .7)); wrap.style.opacity = m * (1 - x); img.style.opacity = x; svg.style.transform = `scale(${lerp(1.5, 1, ease(seg(p, .3, .5)))})`;
-  };
-})();
-
 /* ---------- 9 ASSETS ---------- */
 (() => {
   const tri = $('#tri'), bar = $('#tribar');
@@ -258,7 +202,7 @@ function shape(b, parent, attrs = {}) {
 })();
 
 /* ---------- 12 ATTEMPTS / mural ---------- */
-(() => { const s = $$('#attempts .slide'); scenes.attempts = p => { const i = Math.min(3, Math.floor(p * 4)); s.forEach((x, k) => { x.classList.toggle('on', k === i); $('img', x).style.transform = `scale(${1.1 - .1 * seg(p, k / 4, (k + 1) / 4)})`; }); }; })();
+(() => { const s = $$('#attempts .slide'); scenes.attempts = p => { const n = s.length, i = Math.min(n - 1, Math.floor(p * n)); s.forEach((x, k) => { x.classList.toggle('on', k === i); $('img', x).style.transform = `scale(${1.1 - .1 * seg(p, k / n, (k + 1) / n)})`; }); }; })();
 (() => { const top = $('#mural-top'); scenes.mural = p => { const t = ease(seg(p, .3, .7)); top.style.clipPath = `inset(0 0 0 ${100 - t * 100}%)`; }; })();
 
 /* ---------- 13 RENDER ---------- */
@@ -273,10 +217,12 @@ function shape(b, parent, attrs = {}) {
 
 /* ---------- 14 LENS + gallery + lightbox ---------- */
 (() => {
-  const fr = $('#lens .frame'), top = $('.top', fr); let mx = null;
-  fr.addEventListener('pointermove', e => { const r = fr.getBoundingClientRect(); mx = [e.clientX - r.left, e.clientY - r.top]; top.style.clipPath = `circle(${Math.max(120, r.width * .16)}px at ${mx[0]}px ${mx[1]}px)`; });
-  fr.addEventListener('pointerleave', () => mx = null);
-  scenes.lens = p => { if (mx) return; const g = ease(seg(p, .55, 1)); top.style.clipPath = `circle(${lerp(17, 160, g)}vmax at ${lerp(28, 60, seg(p, 0, .55))}% ${55 + 8 * Math.sin(p * 9)}%)`; };
+  const fr = $('#lens .frame');
+  if (fr) { const top = $('.top', fr); let mx = null;
+    fr.addEventListener('pointermove', e => { const r = fr.getBoundingClientRect(); mx = [e.clientX - r.left, e.clientY - r.top]; top.style.clipPath = `circle(${Math.max(120, r.width * .16)}px at ${mx[0]}px ${mx[1]}px)`; });
+    fr.addEventListener('pointerleave', () => mx = null);
+    scenes.lens = p => { if (mx) return; const g = ease(seg(p, .55, 1)); top.style.clipPath = `circle(${lerp(17, 160, g)}vmax at ${lerp(28, 60, seg(p, 0, .55))}% ${55 + 8 * Math.sin(p * 9)}%)`; };
+  }
   const names = ['ext01_plaza-030', 'ext02_plaza-300', 'ext05_plaza-010', 'ext07_drone-320', 'int01_gym_floor', 'int02_gym_out', 'int03_L1_cardio_row', 'int04_L1_sprint_track', 'int05_L1_lounge', 'int06_L1_yoga_1', 'int07_L1_yoga_2', 'int08_L1_void_edge', 'int09_med_lobby', 'int10_med_pharmacy', 'int11_med_dispensary', 'int19_med_consult', 'int21_nandos', 'int22_cafe', 'int23_mtn', 'int24_capitec', 'int26_dome'];
   const gal = $('#gal'), lb = $('#lb'), lf = $('.frame', lb);
   names.forEach(n => { const d = document.createElement('div'); d.className = 'frame reveal'; d.innerHTML = `<img loading="lazy" src="assets/stills/${n}_f.jpg" alt="${n.replace(/^(ext|int)\d+_/, '').replace(/[_-]/g, ' ')}">`; d.onclick = () => { $('#lb-r').src = `assets/stills/${n}_r.jpg`; $('#lb-f').src = `assets/stills/${n}_f.jpg`; lf.style.setProperty('--x', '50%'); lb.classList.add('on'); }; gal.append(d); });

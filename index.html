@@ -21,11 +21,11 @@ h1 em{font-style:normal;color:var(--brick);font-variation-settings:"SOFT" 100,"W
 h1 span{display:inline-block;opacity:0;transform:translateY(.5em) rotate(3deg);animation:rise 1s cubic-bezier(.2,.8,.1,1) forwards}
 @keyframes rise{to{opacity:1;transform:none}}
 .lede{font-size:21px;max-width:50ch;margin:30px 0 0;opacity:.85}
-.work{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;margin-top:9vh}
+.work{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:9vh}
 @media(max-width:860px){.work{grid-template-columns:1fr}}
 a.card{display:block;color:inherit;text-decoration:none;position:relative}
 .pic{position:relative;overflow:hidden;border-radius:4px;aspect-ratio:16/10;background:#0002}
-.card:nth-child(2) .pic{aspect-ratio:4/3.33}
+
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 1.4s cubic-bezier(.2,.7,.1,1)}
 .pic .top{clip-path:circle(0 at 50% 50%);transition:clip-path .5s ease-out}
 .card:hover .pic img{transform:scale(1)}
@@ -46,13 +46,19 @@ footer{margin-top:28px;font-size:13px;opacity:.7}
     <a class="card" href="johannesburg/">
       <div class="pic"><span class="n mono">01 · Johannesburg</span><img src="johannesburg/assets/raw_ext.jpg" alt=""><img class="top" src="johannesburg/assets/final_ext.jpg" alt="Finished aerial of a proposed sports, gym, medical and retail complex"></div>
       <h2>From a pencil sketch to a drone flight</h2>
-      <p>A client wanted to fly through a building that didn't exist. AI kept making things up.</p>
+      <p>A client sent me a pencil sketch for an empty corner in Johannesburg.</p>
       <span class="go mono">Scroll the story →</span>
     </a>
-    <a class="card" href="toronto/">
-      <div class="pic"><span class="n mono">02 · Toronto</span><img src="toronto/assets/o_l_final.jpg" alt="Proposed building placed in a real Toronto street view"><img class="top" src="toronto/assets/o_l_photo.jpg" alt="The same view today"></div>
-      <h2>Measured, not eyeballed</h2>
-      <p>First I eyeballed it. It looked right. It was wrong.</p>
+    <a class="card" href="military-trail/">
+      <div class="pic"><span class="n mono">02 · Military Trail, Toronto</span><img src="military-trail/assets/m_s_final.jpg" alt="A proposed building set into the real ravine lot"><img class="top" src="military-trail/assets/m_s_tiles.jpg" alt="The lot today"></div>
+      <h2>Three options for one ravine lot</h2>
+      <p>A client had two ideas for a lot. I showed three buildings on it, from the same four camera spots.</p>
+      <span class="go mono">Scroll the story →</span>
+    </a>
+    <a class="card" href="oriole-parkway/">
+      <div class="pic"><span class="n mono">03 · Oriole Parkway, Toronto</span><img src="oriole-parkway/assets/o_l_final.jpg" alt="Proposed building placed in a real street view"><img class="top" src="oriole-parkway/assets/o_l_photo.jpg" alt="The same view today"></div>
+      <h2>Nothing in the picture is guessed</h2>
+      <p>My first pictures drew the building too big. So I measured everything.</p>
       <span class="go mono">Scroll the story →</span>
     </a>
   </div>

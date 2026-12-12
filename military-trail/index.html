@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Military Trail · Toronto</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght,SOFT,WONK@9..144,100..900,0..100,0..1&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="page.css">
+</head>
+<body data-stage="paper">
+<a class="home" href="../" style="position:fixed;left:22px;top:14px;z-index:40;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:inherit;opacity:.75">← All work</a>
+<div id="bar"></div>
+<nav id="rail" class="hide" aria-label="Chapters"></nav>
+<main>
+
+<!-- 1 -->
+<section class="scene" id="hero" style="--len:320" data-stage="paper" data-ch="The client">
+  <div class="pin full">
+    <svg id="hero-svg" preserveAspectRatio="xMidYMid slice"></svg>
+    <div class="still"><img src="assets/m_s_tiles.jpg" alt="The lot today, in Google's 3D model of the street"><span class="tagl r">Today · Imagery and 3D data © Google</span></div>
+    <div class="ttl"><div class="kick mono">Toronto · December 2026</div><h1>Military <em>Trail</em></h1></div>
+    <div class="end"><h2>A client owned a lot on <em>Military Trail</em></h2><p>and had two ideas: two fourplexes, or 60 apartment units.</p></div>
+    <div class="hint mono">Scroll ↓</div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="scene" id="lot" style="--len:340" data-stage="paper" data-ch="The lot">
+  <div class="pin">
+    <div class="copy">
+      <div class="kick mono">02 / 12</div>
+      <div class="beat" data-a="0" data-b="1.1"><h2>The lot is <em>long and narrow,</em></h2><p>and its back half drops about 20 metres into a wooded ravine.</p></div>
+    </div>
+    <div class="vis sect"><div id="lot-st" style="width:100%"></div></div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="scene" id="rules" style="--len:300" data-stage="paper" data-ch="The rules">
+  <div class="pin">
+    <div class="copy">
+      <div class="kick mono">03 / 12</div>
+      <div class="beat" data-a="0" data-b="1.1"><h2>Before drawing anything,</h2><p>I read the City's zoning rules for this lot.</p></div>
+    </div>
+    <div class="vis"><div class="papers" id="bylaw">
+      <img class="paper" src="assets/bylaw1.jpg" alt="Zoning by-law: building length" style="width:66%;left:0;top:4%">
+      <img class="paper" src="assets/bylaw2.jpg" alt="Zoning by-law: lot frontage" style="width:66%;right:0;top:16%">
+      <img class="paper" src="assets/bylaw3.jpg" alt="Zoning by-law: the exception that applies to this lot" style="width:80%;left:10%;bottom:10%">
+    </div></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="scene" id="options" style="--len:360" data-stage="paper" data-ch="Three options">
+  <div class="pin wide">
+    <div class="copy">
+      <div class="kick mono">04 / 12</div>
+      <div class="beat" data-a="0" data-b="1.1"><h2>I drew <em>three options:</em></h2><p>two fourplexes with garden houses, a six-storey building with 33 apartments that fits the rules, and one with all 60 that would need a rezoning.</p></div>
+    </div>
+    <div class="vis"><div class="row3" id="opts">
+      <div class="frame"><img src="assets/opt1.jpg" alt="3D model: two fourplexes with garden houses"><span class="tagl">Two fourplexes</span></div>
+      <div class="frame"><img src="assets/opt2.jpg" alt="3D model: six storeys, 33 apartments"><span class="tagl">33 apartments</span></div>
+      <div class="frame"><img src="assets/opt3.jpg" alt="3D model: six storeys, 60 apartments"><span class="tagl">60 apartments</span></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="scene" id="google3d" style="--len:360" data-stage="draft" data-ch="Google 3D">
+  <div class="pin">
+    <div class="copy">
+      <div class="kick mono">05 / 12</div>
+      <div class="beat" data-a="0" data-b="1.1"><h2>To show each in its <em>real surroundings,</em></h2><p>I used Google's 3D model of the actual street.</p></div>
+    </div>
+    <div class="vis"><div class="frame" id="into-fr"><img src="assets/m_s_tiles.jpg" alt="Google's 3D model of the street"><img src="assets/m_s_cut.jpg" alt="The lot cut out of it" style="opacity:0"><img src="assets/m_s_bldg.jpg" alt="The 3D model of the building set in" style="opacity:0"><span class="tagl">Imagery and 3D data © Google</span></div></div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="scene" id="sidewalk" style="--len:280" data-stage="draft" data-ch="Sidewalk">
+  <div class="pin">
+    <div class="copy">
+      <div class="kick mono">06 / 12</div>
+      <div class="beat" data-a="0" data-b="1.1"><h2>I also wanted one picture <em>from the sidewalk,</em></h2><p>the way a neighbour would see it.</p></div>
+    </div>
+    <div class="vis"><div class="frame" id="sw-fr"><img src="assets/kk.jpg" alt="Street View in front of the lot"><span class="tagl">Street View · Imagery © Google</span></div></div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="scene" id="trees" style="--len:340" data-stage="draft" data-ch="The trees">
+  <div class="pin">
+    <div class="copy">
+      <div class="kick mono">07 / 12</div>
+      <div class="beat" data-a="0" data-b="1.1"><h2>In every street photo,</h2><p>leaves covered 83 to 97 percent of where the building would stand.</p></div>
+    </div>
+    <div class="vis"><div class="duo">
+      <div class="frame" id="veg1"><img src="assets/kk.jpg" alt="Street View photo one"><div class="lay2"><img src="assets/kk_veg.jpg" alt="Green: leaves inside the building's outline"></div><div class="pct">0%</div><span class="tagl">Imagery © Google</span></div>
+      <div class="frame" id="veg2"><img src="assets/dd.jpg" alt="Street View photo two"><div class="lay2"><img src="assets/dd_veg.jpg" alt="Green: leaves inside the building's outline"></div><div class="pct">0%</div><span class="tagl">Imagery © Google</span></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="scene" id="nostreet" style="--len:280" data-stage="draft" data-ch="No street view">
+  <div class="pin">
+    <div class="copy">
+      <div class="kick mono">08 / 12</div>
+      <div class="beat" data-a="0" data-b="1.1"><h2>So I made <em>no street-level picture,</em></h2><p>rather than let the AI invent a building behind the trees.</p></div>
+    </div>
+    <div class="vis"><div class="frame" id="ns-fr"><img src="assets/kk.jpg" alt="The street photo, not used"><div class="stamp" id="nsstamp"><span>No street view</span></div><span class="tagl">Imagery © Google</span></div></div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="scene" id="spots" style="--len:400" data-stage="draft" data-ch="Four spots">
+  <div class="pin">
+    <div class="copy">
+      <div class="kick mono">09 / 12</div>
+      <div class="beat" data-a="0" data-b="1.1"><h2>I used the same <em>four camera spots</em> for all three options,</h2><p>so the client could compare.</p></div>
+    </div>
+    <div class="vis"><div id="spotsv">
+      <svg id="spot-svg" viewBox="-54 -94 112 140"></svg>
+      <div class="col3" id="spot-imgs">
+        <div class="frame"><img src="assets/m_f02.jpg" alt="Two fourplexes from the west camera"><span class="tagl">Two fourplexes</span><span class="tagl r">© Google</span></div>
+        <div class="frame"><img src="assets/m_f06.jpg" alt="33 apartments from the west camera"><span class="tagl">33 apartments</span><span class="tagl r">© Google</span></div>
+        <div class="frame"><img src="assets/m_f10.jpg" alt="60 apartments from the west camera"><span class="tagl">60 apartments</span><span class="tagl r">© Google</span></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<div class="band"></div>
+
+<!-- 10 -->
+<section class="scene" id="sharpen" style="--len:320" data-stage="dusk" data-ch="Sharpen">
+  <div class="pin">
+    <div class="copy">
+      <div class="kick mono">10 / 12</div>
+      <div class="beat" data-a="0" data-b="1.1"><h2>Google's 3D street is <em>blurry up close,</em></h2><p>so AI had to sharpen each picture.</p></div>
+    </div>
+    <div class="vis"><div class="frame" id="sh-fr"><img src="assets/m_s_bldg.jpg" alt="Google's 3D model up close, blurry"><div class="lay"><img src="assets/m_s_final.jpg" alt="The same view sharpened by AI"></div><div class="barx"></div><span class="tagl">Google 3D</span><span class="tagl r">AI sharpened · © Google</span></div></div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="scene" id="slips" style="--len:400" data-stage="dusk" data-ch="Slips">
+  <div class="pin">
+    <div class="copy">
+      <div class="kick mono">11 / 12</div>
+      <div class="beat" data-a="0" data-b="1.1"><h2>The AI <em>still slipped:</em></h2><p>it painted a bronze top floor black, turned cream brick red, and added parked cars to a lot with no parking.</p></div>
+    </div>
+    <div class="vis"><div id="slipgrid">
+      <div class="slip"><div class="frame"><img src="assets/slip1_model.jpg" alt="My model: bronze top floor"><span class="tagl">My model</span></div><div class="frame"><img src="assets/slip1_ai.jpg" alt="AI: the bronze top floor painted black"><span class="tagl">AI · © Google</span><div class="stamp"><span>Bronze → black</span></div></div></div>
+      <div class="slip"><div class="frame"><img src="assets/slip2_model.jpg" alt="My model: cream brick"><span class="tagl">My model</span></div><div class="frame"><img src="assets/slip2_ai.jpg" alt="AI: the cream brick turned red"><span class="tagl">AI · © Google</span><div class="stamp"><span>Cream → red</span></div></div></div>
+      <div class="slip"><div class="frame"><img src="assets/slip3_model.jpg" alt="My model: no parking beside the building" style="object-position:left top"><span class="tagl">My model</span></div><div class="frame"><img src="assets/slip3_ai.jpg" alt="AI: two parked cars added" style="object-position:left top"><span class="tagl">AI · © Google</span><div class="stamp"><span>Cars added</span></div></div></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="scene" id="twelve" style="--len:380" data-stage="dusk" data-ch="Twelve">
+  <div class="pin wide">
+    <div class="copy">
+      <div class="kick mono">12 / 12</div>
+      <div class="beat" data-a="0" data-b="1.1"><h2>The client got <em>twelve pictures:</em></h2><p>three buildings, each from the same four angles, on their real lot.</p></div>
+    </div>
+    <div class="vis"><div id="grid12"></div></div>
+  </div>
+</section>
+
+</main>
+<footer class="mono">Daniel Du · Imagery and 3D data © Google · LiDAR: Ontario · Parcels: City of Toronto · Zoning by-law: City of Toronto · Finished pictures sharpened by an AI image model</footer>
+<script src="data.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
